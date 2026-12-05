@@ -11,7 +11,7 @@ import { adviceFor, currentSituation } from "@/session/table-store";
 import { COACH_MODES } from "@/session/types";
 import { EVTable } from "./ev-table";
 import { useTable } from "./table-provider";
-import { ACTION_NAMES, cx, Kbd, money } from "./ui";
+import { ACTION_NAMES, cx, Kbd, money, Segmented } from "./ui";
 
 function Panel({ children, tone = "plain", title, live }: { children: React.ReactNode; tone?: "plain" | "warn" | "hint" | "good"; title?: string; live?: boolean }) {
   return (
@@ -145,6 +145,10 @@ export function CoachPanel() {
         </details>
       ) : null}
 
+      <div className="flex items-center gap-2 px-1 lg:hidden">
+        <span className="text-xs text-chalk-dim">Coach</span>
+        <Segmented size="sm" label="Coach mode" value={mode} onChange={(coach) => dispatch({ type: "settings", patch: { coach } })} options={COACH_MODES.map((m) => ({ value: m.id, label: m.name }))} />
+      </div>
       <p className="px-1 text-xs text-chalk-dim">
         Coach: <b className="text-chalk">{COACH_MODES.find((m) => m.id === mode)!.name}</b>. {COACH_MODES.find((m) => m.id === mode)!.blurb}
       </p>

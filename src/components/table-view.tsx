@@ -190,7 +190,7 @@ export function TableView() {
                       warning?.action === a && "ring-2 ring-bad",
                     )}
                   >
-                    <span className="text-sm sm:text-base">{ACTION_NAMES[a]}</span>
+                    <span className="text-[13px] sm:text-base">{ACTION_NAMES[a]}</span>
                     <Kbd>{key}</Kbd>
                   </button>
                 );
