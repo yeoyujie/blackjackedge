@@ -129,7 +129,6 @@ function pairCode(v: CardValue, up: CardValue, r: Rules): ChartCode | null {
       if (between(up, 2, 3)) return das ? "P" : null;
       return null;
   }
-  return null;
 }
 
 export function chartCode(s: Situation): { code: ChartCode; spot: SpotType } {
