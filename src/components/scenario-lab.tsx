@@ -362,9 +362,15 @@ export function ScenarioLab() {
                     {sim.map((r) => (
                       <tr key={r.action} className={cx(r.action === advice.action && "text-good")}>
                         <td className="py-1 font-semibold">{ACTION_NAMES[r.action]}</td>
-                        <td className="text-right">{(r.win * 100).toFixed(1)}%</td>
-                        <td className="text-right">{(r.push * 100).toFixed(1)}%</td>
-                        <td className="text-right">{(r.lose * 100).toFixed(1)}%</td>
+                        {r.action === "surrender" ? (
+                          <td colSpan={3} className="text-right text-chalk-dim">Always lose half the bet</td>
+                        ) : (
+                          <>
+                            <td className="text-right">{(r.win * 100).toFixed(1)}%</td>
+                            <td className="text-right">{(r.push * 100).toFixed(1)}%</td>
+                            <td className="text-right">{(r.lose * 100).toFixed(1)}%</td>
+                          </>
+                        )}
                         <td className="text-right">{r.ev >= 0 ? "+" : "−"}{Math.abs(r.ev).toFixed(3)}</td>
                       </tr>
                     ))}
