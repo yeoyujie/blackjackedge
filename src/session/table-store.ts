@@ -59,6 +59,8 @@ export interface TableState {
   drill: (DrillConfig & { last?: Spot }) | null;
   bet: number;
   hintVisible: boolean;
+  /** False until settings/stats have been loaded from storage. */
+  hydrated: boolean;
 }
 
 export type TableAction =
@@ -91,6 +93,7 @@ export function initTable(seed: number): TableState {
     drill: null,
     bet: 10,
     hintVisible: false,
+    hydrated: false,
   };
 }
 
@@ -227,7 +230,7 @@ export function tableReducer(s: TableState, a: TableAction): TableState {
   switch (a.type) {
     case "hydrate": {
       const game = createGame({ rules: a.settings.rules, bankroll: a.bankroll, seed: a.seed });
-      return { ...s, settings: a.settings, session: a.session, game, bet: Math.min(s.bet, a.bankroll) || 10 };
+      return { ...s, settings: a.settings, session: a.session, game, bet: Math.min(s.bet, a.bankroll) || 10, hydrated: true };
     }
     case "replaceSession":
       return { ...s, session: a.session };

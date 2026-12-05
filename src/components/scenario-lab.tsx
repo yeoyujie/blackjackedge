@@ -97,20 +97,25 @@ export function ScenarioLab() {
   const [text, setText] = useState("");
   const [parseError, setParseError] = useState<string | null>(null);
   const [tc, setTc] = useState(0);
-  const [sim, setSim] = useState<SimResult[] | null>(null);
+  const [simState, setSimState] = useState<{ key: string; rows: SimResult[] } | null>(null);
   const [simming, setSimming] = useState(false);
 
-  useEffect(() => {
+  // A new link (e.g. from the chart) resets the picked spot — adjust state during render, not in an effect.
+  const [seen, setSeen] = useState(initial);
+  if (seen !== initial) {
+    setSeen(initial);
     setCards(initial.cards);
     setUp(initial.up);
-  }, [initial]);
+  }
 
   // Keep the URL shareable.
   useEffect(() => {
     const q = `?cards=${cards.join(",")}&up=${up}`;
     if (window.location.search !== q) window.history.replaceState(null, "", `/lab${q}`);
-    setSim(null);
   }, [cards, up]);
+
+  const spotKey = `${cards.join(",")}|${up}|${JSON.stringify(rules)}`;
+  const sim = simState?.key === spotKey ? simState.rows : null;
 
   const two = cards.length === 2;
   const isPair = two && cardValue(cards[0]) === cardValue(cards[1]);
@@ -157,7 +162,7 @@ export function ScenarioLab() {
       const p: [Rank, Rank] = [cards[0], cards[1]];
       const out = actions.map((a, i) => simulateSpot(p, up, rules, a, 6000, 1000 + i));
       if (evs.surrender !== undefined) out.push({ action: "surrender", n: 1, win: 0, push: 0, lose: 1, ev: -0.5 });
-      setSim(out);
+      setSimState({ key: spotKey, rows: out });
       setSimming(false);
     }, 16);
   };

@@ -101,7 +101,7 @@ export function CoachPanel() {
             <BetGuardrail bet={state.bet} bankroll={game.bankroll} />
             {stats.tilt.lossStreak >= 3 ? (
               <li className="leading-relaxed">
-                <b>{stats.tilt.lossStreak} losses in a row.</b> That's ordinary variance: a basic-strategy player loses about 48% of decided hands. Keep your bet steady, because chasing losses is how a bad run becomes a bad night.
+                <b>{stats.tilt.lossStreak} losses in a row.</b> That’s ordinary variance: a basic-strategy player loses about 48% of decided hands. Keep your bet steady, because chasing losses is how a bad run becomes a bad night.
               </li>
             ) : null}
             {settings.showCount ? (

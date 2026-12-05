@@ -30,7 +30,7 @@ function read<T>(key: string, fallback: T): T {
 
 export function TableProvider({ children, auth }: { children: ReactNode; auth: AuthConfig }) {
   const [state, dispatch] = useReducer(tableReducer, 1, initTable);
-  const [ready, setReady] = useState(false);
+  const ready = state.hydrated;
   const [syncStatus, setSyncStatus] = useState<Ctx["syncStatus"]>("off");
 
   useEffect(() => {
@@ -39,7 +39,6 @@ export function TableProvider({ children, auth }: { children: ReactNode; auth: A
     const session = read<SessionData>(KEY.session, EMPTY_SESSION);
     const bankroll = read<number>(KEY.bankroll, settings.startingBankroll);
     dispatch({ type: "hydrate", settings, session, bankroll: bankroll > 0 ? bankroll : settings.startingBankroll, seed: Math.floor(Math.random() * 2 ** 31) });
-    setReady(true);
   }, []);
 
   // Persist (debounced) — only between hands for the bankroll so a reload can't dodge a loss mid-hand.
@@ -86,7 +85,9 @@ function CloudSync() {
 
   const merged = useRef(false);
   const latest = useRef(state.session);
-  latest.current = state.session;
+  useEffect(() => {
+    latest.current = state.session;
+  }, [state.session]);
 
   useEffect(() => {
     if (!userId || merged.current) return;

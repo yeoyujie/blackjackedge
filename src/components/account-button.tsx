@@ -40,6 +40,7 @@ export function AccountButton() {
         aria-expanded={open}
         className="flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-semibold bg-chalk text-felt-deep hover:bg-white"
       >
+        {/* eslint-disable-next-line @next/next/no-img-element -- tiny OAuth avatar from arbitrary provider hosts */}
         {user?.image ? <img src={user.image} alt="" className="h-5 w-5 rounded-full" /> : null}
         {user ? user.name.split(" ")[0] : "Sign in"}
       </button>
@@ -69,7 +70,7 @@ export function AccountButton() {
             </>
           ) : (
             <>
-              <p className="text-sm font-semibold">You're playing as a guest</p>
+              <p className="text-sm font-semibold">You’re playing as a guest</p>
               <p className="mt-1 text-xs text-chalk-dim leading-relaxed">
                 Your stats are saved on this device. Social sign-in (Google, GitHub, Discord, Apple) turns on once the server has a database and OAuth keys. See <code>.env.example</code>.
               </p>

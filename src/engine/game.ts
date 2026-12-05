@@ -283,7 +283,7 @@ function playerAction(s: GameState, action: PlayerAction): GameState {
     }
   }
 
-  let next: GameState = { ...s, hands, shoe, bankroll };
+  const next: GameState = { ...s, hands, shoe, bankroll };
   if (action === "surrender") return finishRound(next);
   return advance(next);
 }
