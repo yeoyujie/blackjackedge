@@ -259,7 +259,7 @@ export function tableReducer(s: TableState, a: TableAction): TableState {
     case "toggleHint":
       return { ...s, hintVisible: a.show ?? !s.hintVisible };
     case "setBet":
-      return { ...s, bet: Math.max(1, Math.min(Math.round(a.bet), Math.max(1, s.game.bankroll))) };
+      return { ...s, bet: Math.max(0, Math.min(Math.round(a.bet), Math.floor(s.game.bankroll))) };
     case "settings": {
       const settings = { ...s.settings, ...a.patch };
       let game = s.game;

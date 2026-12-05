@@ -1,0 +1,204 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useMemo } from "react";
+import { trueCount } from "@/engine/shoe";
+import { deviationFor, insuranceNote } from "@/strategy/deviations";
+import { parseLabel, spotLabel } from "@/session/drills";
+import { computeStats } from "@/session/stats";
+import { adviceFor, currentSituation } from "@/session/table-store";
+import { COACH_MODES } from "@/session/types";
+import { EVTable } from "./ev-table";
+import { useTable } from "./table-provider";
+import { ACTION_NAMES, cx, Kbd, money } from "./ui";
+
+function Panel({ children, tone = "plain", title, live }: { children: React.ReactNode; tone?: "plain" | "warn" | "hint" | "good"; title?: string; live?: boolean }) {
+  return (
+    <section
+      aria-live={live ? "polite" : undefined}
+      className={cx(
+        "rounded-xl p-4 ring-1",
+        tone === "warn" && "bg-bad/10 ring-bad/50",
+        tone === "hint" && "bg-hint/8 ring-hint/40",
+        tone === "good" && "bg-good/8 ring-good/40",
+        tone === "plain" && "bg-panel ring-white/8",
+      )}
+    >
+      {title ? <h3 className="mb-1.5 text-sm font-bold text-chalk">{title}</h3> : null}
+      {children}
+    </section>
+  );
+}
+
+export function CoachPanel() {
+  const { state, dispatch } = useTable();
+  const router = useRouter();
+  const { game, settings, warning, roundDecisions, feedback } = state;
+  const mode = settings.coach;
+  const tc = trueCount(game.shoe);
+  const help = useMemo(() => adviceFor(game), [game]);
+  const situ = currentSituation(game);
+  const stats = useMemo(() => computeStats(state.session, { includeDrills: false }), [state.session]);
+
+  const showHint = !!help && !warning && (mode === "guided" || state.hintVisible);
+  const between = game.phase === "betting" || game.phase === "settled";
+
+  return (
+    <div className="flex flex-col gap-3">
+      {warning ? (
+        <Panel tone="warn" title={`Hold on: ${warning.advice.label}`} live>
+          <p className="text-sm">
+            You chose <b>{ACTION_NAMES[warning.action]}</b>. The book play is <b className="text-good">{ACTION_NAMES[warning.advice.action]}</b>.
+          </p>
+          <p className="mt-1.5 text-sm text-chalk-dim leading-relaxed">{warning.advice.why}</p>
+          <div className="mt-3">
+            <EVTable evs={warning.evs} best={warning.advice.action} chosen={warning.action} compact />
+          </div>
+          <p className="mt-2 text-[11px] text-chalk-dim">This attempt is already recorded as a miss.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button onClick={() => dispatch({ type: "dismissWarning" })} className="rounded-md bg-chalk px-3 py-1.5 text-sm font-bold text-felt-deep">
+              Change my play <Kbd>Esc</Kbd>
+            </button>
+            <button onClick={() => dispatch({ type: "act", action: warning.action, force: true })} className="rounded-md px-3 py-1.5 text-sm font-semibold ring-1 ring-white/20 hover:bg-white/5">
+              {ACTION_NAMES[warning.action]} anyway <Kbd>Enter</Kbd>
+            </button>
+          </div>
+        </Panel>
+      ) : null}
+
+      {showHint && help ? (
+        <Panel tone="hint" title={help.advice.label} live>
+          <p className="font-display text-2xl text-hint">{ACTION_NAMES[help.advice.action]}</p>
+          {help.advice.fallback ? <p className="text-xs text-chalk-dim">{help.advice.fallback}</p> : null}
+          <p className="mt-1.5 text-sm leading-relaxed">{help.advice.why}</p>
+          <div className="mt-3">
+            <EVTable evs={help.evs} best={help.advice.action} compact />
+          </div>
+          {settings.showCount && situ ? <DeviationLine cards={situ.cards} up={situ.dealerUp} tc={tc} canSurrender={situ.canSurrender} /> : null}
+        </Panel>
+      ) : null}
+
+      {game.phase === "player" && !showHint && !warning && mode !== "silent" ? (
+        <p className="px-1 text-sm text-chalk-dim">
+          Not sure? <button className="underline underline-offset-2 hover:text-chalk" onClick={() => dispatch({ type: "toggleHint", show: true })}>Show the book play</button> <Kbd>?</Kbd>
+        </p>
+      ) : null}
+
+      {game.phase === "insurance" ? (
+        <Panel tone="hint" title="Insurance?">
+          <p className="text-sm leading-relaxed">{insuranceNote(settings.showCount ? tc : 0)}</p>
+        </Panel>
+      ) : null}
+
+      {feedback && mode !== "silent" && !warning && game.phase === "player" ? <FeedbackLine /> : null}
+
+      {between && roundDecisions.length > 0 ? <HandReview /> : null}
+
+      {between ? (
+        <Panel title="Before you deal">
+          <ul className="space-y-2 text-sm">
+            <BetGuardrail bet={state.bet} bankroll={game.bankroll} />
+            {stats.tilt.lossStreak >= 3 ? (
+              <li className="leading-relaxed">
+                <b>{stats.tilt.lossStreak} losses in a row.</b> That's ordinary variance: a basic-strategy player loses about 48% of decided hands. Keep your bet steady, because chasing losses is how a bad run becomes a bad night.
+              </li>
+            ) : null}
+            {settings.showCount ? (
+              <li className="leading-relaxed">
+                True count <b className="tabular-nums">{tc >= 0 ? "+" : ""}{tc.toFixed(1)}</b>. {tc >= 2 ? "The shoe favours you, so counters raise their bet here (about 1 unit per +1 above +1)." : "No edge yet. Counters stay at the table minimum."}
+              </li>
+            ) : null}
+            {stats.leaks[0] ? (
+              <li className="leading-relaxed">
+                Costliest leak: <b>{stats.leaks[0].label}</b>. You {ACTION_NAMES[stats.leaks[0].usual]?.toLowerCase()} where the book says {ACTION_NAMES[stats.leaks[0].correctPlay]?.toLowerCase()} ({stats.leaks[0].misses} of {stats.leaks[0].seen}).{" "}
+                <button
+                  className="font-semibold text-hint underline underline-offset-2"
+                  onClick={() => {
+                    const spot = parseLabel(stats.leaks[0].label);
+                    if (spot) dispatch({ type: "startDrill", drill: { id: "leak", name: `Drill: ${spotLabel(spot)}`, spots: [spot] } });
+                    router.push("/");
+                  }}
+                >
+                  Drill it
+                </button>
+              </li>
+            ) : null}
+          </ul>
+        </Panel>
+      ) : null}
+
+      <p className="px-1 text-xs text-chalk-dim">
+        Coach: <b className="text-chalk">{COACH_MODES.find((m) => m.id === mode)!.name}</b>. {COACH_MODES.find((m) => m.id === mode)!.blurb}
+      </p>
+    </div>
+  );
+}
+
+function DeviationLine({ cards, up, tc, canSurrender }: { cards: readonly import("@/engine/cards").Rank[]; up: import("@/engine/cards").Rank; tc: number; canSurrender: boolean }) {
+  const d = deviationFor(cards, up, tc, canSurrender);
+  if (!d) return null;
+  return <p className={cx("mt-2 rounded-md px-2 py-1.5 text-xs leading-relaxed", d.active ? "bg-hint/15 text-chalk" : "bg-white/5 text-chalk-dim")}>{d.text}</p>;
+}
+
+function FeedbackLine() {
+  const { state } = useTable();
+  const f = state.feedback!;
+  return (
+    <p key={f.key} className={cx("pop rounded-lg px-3 py-2 text-sm ring-1", f.correct ? "bg-good/10 ring-good/40" : "bg-bad/10 ring-bad/40")} aria-live="polite">
+      {f.correct ? (
+        <>
+          <b className="text-good">Correct.</b> {f.advice.label}: {ACTION_NAMES[f.chosen]}.
+        </>
+      ) : (
+        <>
+          <b className="text-bad">Missed.</b> {f.advice.label}: book play was {ACTION_NAMES[f.advice.action]}
+          {f.evLoss > 0.0005 ? `, costing ${f.evLoss.toFixed(3)} bets` : ""}.
+        </>
+      )}
+    </p>
+  );
+}
+
+function HandReview() {
+  const { state } = useTable();
+  const ds = state.roundDecisions;
+  const misses = ds.filter((d) => !d.correct);
+  const perfect = misses.length === 0;
+  return (
+    <Panel tone={perfect ? "good" : "plain"} title={perfect ? `Clean hand: ${ds.length}/${ds.length} book plays` : `Hand review: ${ds.length - misses.length}/${ds.length} book plays`}>
+      <ol className="space-y-2.5">
+        {ds.map((d) => (
+          <li key={d.id} className="text-sm">
+            <div className="flex items-baseline gap-2">
+              <span aria-hidden className={d.correct ? "text-good" : "text-bad"}>{d.correct ? "✓" : "✗"}</span>
+              <span className="font-semibold">{d.label}</span>
+              <span className="ml-auto text-xs text-chalk-dim">{ACTION_NAMES[d.chosen]}</span>
+            </div>
+            {!d.correct ? (
+              <div className="ml-5 mt-0.5 text-chalk-dim leading-relaxed">
+                Book: <b className="text-good">{ACTION_NAMES[d.recommended]}</b>
+                {d.evLoss > 0.0005 ? <> (you gave up {d.evLoss.toFixed(3)} bets, about {money(d.evLoss * state.game.lastBet)} at this stake)</> : null}. {d.why}
+              </div>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+    </Panel>
+  );
+}
+
+function BetGuardrail({ bet, bankroll }: { bet: number; bankroll: number }) {
+  const pct = bankroll > 0 ? (bet / bankroll) * 100 : 100;
+  const units = bankroll > 0 ? Math.floor(bankroll / Math.max(bet, 1)) : 0;
+  const tone = pct <= 2 ? "text-good" : pct <= 5 ? "text-chalk" : "text-bad";
+  return (
+    <li className="leading-relaxed">
+      Bet is <b className={cx("tabular-nums", tone)}>{pct.toFixed(1)}%</b> of your bankroll ({units} bets deep).{" "}
+      {pct <= 2
+        ? "Disciplined. A normal losing streak won't knock you out."
+        : pct <= 5
+          ? "Aggressive. Swings of 20+ bets happen often; 1–2% per hand is the usual guardrail."
+          : "Risk of ruin is high. Ordinary variance can wipe this out within a session. Try 1–2%."}
+    </li>
+  );
+}

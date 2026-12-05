@@ -1,0 +1,116 @@
+"use client";
+
+import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useState, type Dispatch, type ReactNode } from "react";
+import type { AuthConfig } from "@/lib/auth-config";
+import { mergeSessions } from "@/session/stats";
+import { DEFAULT_SETTINGS, initTable, tableReducer, type Settings, type TableAction, type TableState } from "@/session/table-store";
+import { EMPTY_SESSION, type SessionData } from "@/session/types";
+
+interface Ctx {
+  state: TableState;
+  dispatch: Dispatch<TableAction>;
+  ready: boolean;
+  auth: AuthConfig;
+  syncStatus: "off" | "syncing" | "synced" | "error";
+  setSyncStatus: (s: Ctx["syncStatus"]) => void;
+}
+
+const TableContext = createContext<Ctx | null>(null);
+
+const KEY = { settings: "bj:settings:v1", session: "bj:session:v1", bankroll: "bj:bankroll:v1" };
+
+function read<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function TableProvider({ children, auth }: { children: ReactNode; auth: AuthConfig }) {
+  const [state, dispatch] = useReducer(tableReducer, 1, initTable);
+  const [ready, setReady] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<Ctx["syncStatus"]>("off");
+
+  useEffect(() => {
+    const stored = read<Partial<Settings>>(KEY.settings, {});
+    const settings: Settings = { ...DEFAULT_SETTINGS, ...stored, rules: { ...DEFAULT_SETTINGS.rules, ...stored.rules } };
+    const session = read<SessionData>(KEY.session, EMPTY_SESSION);
+    const bankroll = read<number>(KEY.bankroll, settings.startingBankroll);
+    dispatch({ type: "hydrate", settings, session, bankroll: bankroll > 0 ? bankroll : settings.startingBankroll, seed: Math.floor(Math.random() * 2 ** 31) });
+    setReady(true);
+  }, []);
+
+  // Persist (debounced) — only between hands for the bankroll so a reload can't dodge a loss mid-hand.
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => {
+    if (!ready) return;
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      localStorage.setItem(KEY.settings, JSON.stringify(state.settings));
+      localStorage.setItem(KEY.session, JSON.stringify(state.session));
+      if (state.game.phase === "settled" || state.game.phase === "betting") localStorage.setItem(KEY.bankroll, JSON.stringify(state.game.bankroll));
+    }, 250);
+  }, [ready, state.settings, state.session, state.game.bankroll, state.game.phase]);
+
+  const value = useMemo(() => ({ state, dispatch, ready, auth, syncStatus, setSyncStatus }), [state, ready, auth, syncStatus]);
+  return (
+    <TableContext.Provider value={value}>
+      {children}
+      {auth.enabled && ready ? <CloudSync /> : null}
+    </TableContext.Provider>
+  );
+}
+
+export function useTable() {
+  const c = useContext(TableContext);
+  if (!c) throw new Error("useTable must be used inside <TableProvider>");
+  return c;
+}
+
+/** Signed-in players: merge local + cloud on sign-in, then push changes every few seconds. */
+function CloudSync() {
+  const { state, dispatch, setSyncStatus } = useTable();
+  const [userId, setUserId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    import("@/lib/auth-client").then(({ authClient }) =>
+      authClient.getSession().then((r) => alive && setUserId(r.data?.user.id ?? null)),
+    );
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const merged = useRef(false);
+  const latest = useRef(state.session);
+  latest.current = state.session;
+
+  useEffect(() => {
+    if (!userId || merged.current) return;
+    merged.current = true;
+    setSyncStatus("syncing");
+    fetch("/api/stats", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(latest.current) })
+      .then((r) => (r.ok ? (r.json() as Promise<SessionData>) : Promise.reject(r.status)))
+      .then((server) => {
+        dispatch({ type: "replaceSession", session: mergeSessions(latest.current, server) });
+        setSyncStatus("synced");
+      })
+      .catch(() => setSyncStatus("error"));
+  }, [userId, dispatch, setSyncStatus]);
+
+  useEffect(() => {
+    if (!userId || !merged.current) return;
+    const t = setTimeout(() => {
+      setSyncStatus("syncing");
+      fetch("/api/stats", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(latest.current) })
+        .then((r) => setSyncStatus(r.ok ? "synced" : "error"))
+        .catch(() => setSyncStatus("error"));
+    }, 4000);
+    return () => clearTimeout(t);
+  }, [userId, state.session.updatedAt, setSyncStatus]);
+
+  return null;
+}
