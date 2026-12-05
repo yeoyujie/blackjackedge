@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { trueCount } from "@/engine/shoe";
 import { deviationFor, insuranceNote } from "@/strategy/deviations";
-import { parseLabel, spotLabel } from "@/session/drills";
+import { DRILL_SETS, parseLabel, spotLabel } from "@/session/drills";
 import { computeStats } from "@/session/stats";
 import { adviceFor, currentSituation } from "@/session/table-store";
 import { COACH_MODES } from "@/session/types";
@@ -125,6 +126,23 @@ export function CoachPanel() {
             ) : null}
           </ul>
         </Panel>
+      ) : null}
+
+      {between && !state.drill ? (
+        <details className="group rounded-xl bg-panel ring-1 ring-white/8">
+          <summary className="cursor-pointer list-none px-4 py-3 text-sm font-bold marker:hidden">
+            Practice a hand type <span className="font-normal text-chalk-dim">: deal only the spots you choose</span>
+          </summary>
+          <div className="grid gap-1.5 px-3 pb-3">
+            {DRILL_SETS.map((d) => (
+              <button key={d.id} onClick={() => dispatch({ type: "startDrill", drill: { id: d.id, name: d.name, spots: d.spots() } })} className="rounded-lg px-3 py-2 text-left ring-1 ring-white/10 hover:ring-white/30">
+                <span className="block text-sm font-semibold">{d.name}</span>
+                <span className="block text-xs text-chalk-dim">{d.blurb}</span>
+              </button>
+            ))}
+            <Link href="/lab" className="px-1 pt-1 text-xs text-hint underline underline-offset-2">Or pick one exact spot in the Scenario Lab</Link>
+          </div>
+        </details>
       ) : null}
 
       <p className="px-1 text-xs text-chalk-dim">
