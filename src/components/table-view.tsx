@@ -121,7 +121,7 @@ export function TableView() {
             <div className="mx-auto mt-2 flex items-center gap-3 rounded-full bg-hint/15 px-4 py-1.5 text-sm ring-1 ring-hint/40">
               <span>
                 <b>{drill.name}</b>
-                <span className="text-chalk-dim"> · {drill.spots.length} spot{drill.spots.length === 1 ? "" : "s"}, real dealer play-out</span>
+                <span className="text-chalk-dim">: {drill.spots.length} spot{drill.spots.length === 1 ? "" : "s"}, played out against the dealer</span>
               </span>
               <button onClick={() => dispatch({ type: "stopDrill" })} className="font-semibold text-hint underline underline-offset-2">
                 Back to the shoe
