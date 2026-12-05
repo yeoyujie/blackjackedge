@@ -50,8 +50,7 @@ export function TableView() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const t = e.target as HTMLElement;
-      if (t.closest("input, textarea, select, dialog[open]")) return;
+      if (e.target instanceof Element && e.target.closest("input, textarea, select, dialog[open]")) return;
       const k = e.key.toLowerCase();
       if (warning) {
         if (k === "escape") return void dispatch({ type: "dismissWarning" });
