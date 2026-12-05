@@ -140,7 +140,7 @@ export function ScenarioLab() {
 
   const pick = (kind: Spot["kind"], v: number) => setCards(exampleCards(kind, v));
 
-  const submitText = (e: React.FormEvent) => {
+  const submitText = (e: { preventDefault(): void }) => {
     e.preventDefault();
     const r = parseSpot(text);
     if (typeof r === "string") return setParseError(r);
