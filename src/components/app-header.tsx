@@ -6,6 +6,7 @@ import { useState } from "react";
 import { COACH_MODES } from "@/session/types";
 import { AccountButton } from "./account-button";
 import { SettingsDialog } from "./settings-dialog";
+import { SoundButton } from "./sound-button";
 import { useTable } from "./table-provider";
 import { cx, Segmented } from "./ui";
 
@@ -57,6 +58,7 @@ export function AppHeader() {
               options={COACH_MODES.map((m) => ({ value: m.id, label: m.name, title: m.blurb }))}
             />
           </div>
+          <SoundButton />
           <button
             onClick={() => setOpen(true)}
             className="rounded-md px-3 py-1.5 text-sm font-semibold text-muted ring-1 ring-fg/10 hover:text-fg"

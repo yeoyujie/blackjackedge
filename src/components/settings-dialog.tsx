@@ -250,6 +250,28 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
             </Row>
           </Section>
 
+          <Section title="Sound">
+            <Toggle
+              label="Sound effects"
+              hint="Cards, chips, and a chime when a hand ends. Press M anywhere to mute."
+              checked={!settings.sound.muted}
+              onChange={(on) => dispatch({ type: "settings", patch: { sound: { ...settings.sound, muted: !on } } })}
+            />
+            <Row label="Volume">
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                aria-label="Volume"
+                disabled={settings.sound.muted}
+                value={Math.round(settings.sound.volume * 100)}
+                onChange={(e) => dispatch({ type: "settings", patch: { sound: { ...settings.sound, volume: Number(e.target.value) / 100 } } })}
+                className="w-44 accent-primary disabled:opacity-40"
+              />
+            </Row>
+          </Section>
+
           <Section title="Bankroll">
             <Row label="Starting bankroll">
               <Segmented
