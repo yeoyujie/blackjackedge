@@ -36,10 +36,17 @@ export function AccountButton() {
   if (!auth.enabled) return null;
 
   return (
-    <div className="relative" ref={ref}>
+    <div
+      className="relative"
+      ref={ref}
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !open) return;
+        setOpen(false);
+        ref.current?.querySelector("button")?.focus();
+      }}
+    >
       <button
         onClick={() => setOpen((o) => !o)}
-        aria-haspopup="menu"
         aria-expanded={open}
         className="flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-semibold bg-primary text-on-primary hover:bg-primary-hover"
       >
@@ -48,7 +55,7 @@ export function AccountButton() {
         {user ? user.name.split(" ")[0] : "Sign in"}
       </button>
       {open ? (
-        <div role="menu" className="pop absolute right-0 mt-2 w-72 rounded-xl bg-surface-2 p-3 shadow-2xl ring-1 ring-fg/10">
+        <div className="pop absolute right-0 mt-2 w-72 rounded-xl bg-surface-2 p-3 shadow-2xl ring-1 ring-fg/10">
           {user ? (
             <>
               <p className="text-sm font-semibold">{user.name}</p>
@@ -56,7 +63,7 @@ export function AccountButton() {
               <p className="mt-2 text-xs text-muted">
                 Stats sync: <span className={syncStatus === "error" ? "text-bad" : "text-good"}>{syncStatus === "syncing" ? "saving…" : syncStatus === "error" ? "couldn't reach the server" : "up to date"}</span>
               </p>
-              <button role="menuitem" onClick={signOut} className="mt-3 w-full rounded-md px-3 py-1.5 text-sm ring-1 ring-fg/15 hover:bg-fg/5">
+              <button onClick={signOut} className="mt-3 w-full rounded-md px-3 py-1.5 text-sm ring-1 ring-fg/15 hover:bg-fg/5">
                 Sign out
               </button>
             </>
@@ -65,7 +72,7 @@ export function AccountButton() {
               <p className="text-sm text-muted mb-3">Sign in to sync your accuracy, leaks and history across devices.</p>
               <div className="grid gap-2">
                 {auth.providers.map((p) => (
-                  <button role="menuitem" key={p.id} onClick={() => signIn(p.id)} className="rounded-md px-3 py-2 text-sm font-semibold ring-1 ring-fg/15 hover:bg-fg/5">
+                  <button key={p.id} onClick={() => signIn(p.id)} className="rounded-md px-3 py-2 text-sm font-semibold ring-1 ring-fg/15 hover:bg-fg/5">
                     Continue with {p.name}
                   </button>
                 ))}

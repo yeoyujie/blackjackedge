@@ -132,7 +132,7 @@ export function StrategyChart() {
                             >
                               {c}
                               {mine && a ? (
-                                <span className={cx("absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full ring-2 ring-bg", missed ? "bg-bad" : "bg-good")} aria-label={missed ? "You've missed this" : "Always correct"} />
+                                <span role="img" className={cx("absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full ring-2 ring-bg", missed ? "bg-bad" : "bg-good")} aria-label={missed ? "You've missed this" : "Always correct"} />
                               ) : null}
                             </Link>
                           </td>

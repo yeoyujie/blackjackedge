@@ -15,7 +15,7 @@ import { UPCARDS, type Spot } from "@/session/drills";
 import { EVTable } from "./ev-table";
 import { PlayingCard } from "./playing-card";
 import { useTable } from "./table-provider";
-import { ACTION_NAMES, cx, Segmented, Toggle } from "./ui";
+import { ACTION_NAMES, cx, radioArrows, Segmented, Toggle } from "./ui";
 
 const CODE_TEXT: Record<ChartCode, string> = {
   H: "Hit",
@@ -248,7 +248,7 @@ export function ScenarioLab() {
           <div className="mt-3">
             <div className="flex min-h-12 flex-wrap items-center gap-1.5 rounded-lg bg-surface p-2 ring-1 ring-fg/10">
               {cards.map((c, i) => (
-                <button key={i} onClick={() => cards.length > 2 && setCards(cards.filter((_, j) => j !== i))} className="rounded-md bg-card-face px-2.5 py-1 font-card font-bold text-card-ink" title={cards.length > 2 ? "Remove" : undefined}>
+                <button key={i} onClick={() => setCards(cards.filter((_, j) => j !== i))} disabled={cards.length <= 2} aria-label={`Remove ${c}`} className="rounded-md bg-card-face px-2.5 py-1 font-card font-bold text-card-ink">
                   {c}
                 </button>
               ))}
@@ -281,18 +281,23 @@ export function ScenarioLab() {
         )}
 
         <h2 className="mt-6 text-sm font-semibold">Dealer shows</h2>
-        <div className="mt-2 grid grid-cols-10 gap-1.5" role="radiogroup" aria-label="Dealer upcard">
-          {UPCARDS.map((u) => (
-            <button
-              key={u}
-              role="radio"
-              aria-checked={up === u}
-              onClick={() => setUp(u)}
-              className={cx("rounded-md py-2.5 font-card text-lg font-bold ring-1", up === u ? "bg-primary text-on-primary ring-primary" : "ring-fg/12 hover:ring-fg/40")}
-            >
-              {u}
-            </button>
-          ))}
+        <div className="mt-2 grid grid-cols-10 gap-1.5" role="radiogroup" aria-label="Dealer upcard" onKeyDown={radioArrows((i) => setUp(UPCARDS[i]))}>
+          {UPCARDS.map((u) => {
+            // A typed "16 v K" keeps the K card but checks the 10, so the group always has one tab stop.
+            const on = cardValue(up) === cardValue(u);
+            return (
+              <button
+                key={u}
+                role="radio"
+                aria-checked={on}
+                tabIndex={on ? 0 : -1}
+                onClick={() => setUp(u)}
+                className={cx("rounded-md py-2.5 font-card text-lg font-bold ring-1", on ? "bg-primary text-on-primary ring-primary" : "ring-fg/12 hover:ring-fg/40")}
+              >
+                {u}
+              </button>
+            );
+          })}
         </div>
 
         <div className="mt-4 rounded-lg bg-surface px-3 ring-1 ring-fg/8">
@@ -303,7 +308,7 @@ export function ScenarioLab() {
         </p>
       </section>
 
-      <section aria-labelledby="answer" aria-live="polite" className="rounded-2xl bg-surface p-5 ring-1 ring-fg/8 lg:sticky lg:top-20 lg:self-start">
+      <section aria-label="Answer" className="rounded-2xl bg-surface p-5 ring-1 ring-fg/8 lg:sticky lg:top-20 lg:self-start">
         <div className="felt flex items-end justify-center gap-8 rounded-2xl px-4 py-5">
           <div className="flex flex-col items-center gap-1.5">
             <span className="text-xs text-muted">Dealer</span>
@@ -323,8 +328,11 @@ export function ScenarioLab() {
 
         {cards.length >= 2 ? (
           <>
-            <p id="answer" className="mt-5 text-sm text-muted">{advice.label}</p>
-            <p className="font-display text-5xl text-good">{ACTION_NAMES[advice.action]}</p>
+            {/* Only the spot and the play are announced; the tables below would be read out on every click. */}
+            <div aria-live="polite" aria-atomic="true">
+              <p className="mt-5 text-sm text-muted">{advice.label}</p>
+              <p className="font-display text-5xl text-good">{ACTION_NAMES[advice.action]}</p>
+            </div>
             <p className="mt-1 text-sm text-muted">
               Chart says: {CODE_TEXT[advice.code]}.{advice.fallback ? ` ${advice.fallback}` : ""}
             </p>

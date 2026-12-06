@@ -7,16 +7,15 @@ import { trueCount } from "@/engine/shoe";
 import { deviationFor, insuranceNote } from "@/strategy/deviations";
 import { DRILL_SETS, parseLabel, spotLabel } from "@/session/drills";
 import { computeStats } from "@/session/stats";
-import { adviceFor, currentSituation } from "@/session/table-store";
+import { adviceFor, currentSituation, type Feedback } from "@/session/table-store";
 import { COACH_MODES } from "@/session/types";
 import { EVTable } from "./ev-table";
 import { useTable } from "./table-provider";
 import { ACTION_NAMES, cx, Kbd, money, Segmented } from "./ui";
 
-function Panel({ children, tone = "plain", title, live }: { children: React.ReactNode; tone?: "plain" | "warn" | "accent" | "good"; title?: string; live?: boolean }) {
+function Panel({ children, tone = "plain", title }: { children: React.ReactNode; tone?: "plain" | "warn" | "accent" | "good"; title?: string }) {
   return (
     <section
-      aria-live={live ? "polite" : undefined}
       className={cx(
         "rounded-xl p-4 ring-1",
         tone === "warn" && "bg-bad/10 ring-bad/50",
@@ -43,11 +42,16 @@ export function CoachPanel() {
 
   const showHint = !!help && !warning && (mode === "guided" || state.hintVisible);
   const between = game.phase === "betting" || game.phase === "settled";
+  // One region that stays mounted, so screen readers hear each change (a region that mounts with its text stays silent).
+  const said = warning
+    ? `Hold on: ${warning.advice.label}. You chose ${ACTION_NAMES[warning.action]}. The book play is ${ACTION_NAMES[warning.advice.action]}.`
+    : [feedback && mode !== "silent" && feedbackText(feedback), showHint && help && `Book play: ${ACTION_NAMES[help.advice.action]}.`].filter(Boolean).join(" ");
 
   return (
     <div className="flex flex-col gap-3">
+      <p className="sr-only" aria-live="polite">{said}</p>
       {warning ? (
-        <Panel tone="warn" title={`Hold on: ${warning.advice.label}`} live>
+        <Panel tone="warn" title={`Hold on: ${warning.advice.label}`}>
           <p className="text-sm">
             You chose <b>{ACTION_NAMES[warning.action]}</b>. The book play is <b className="text-good">{ACTION_NAMES[warning.advice.action]}</b>.
           </p>
@@ -68,7 +72,7 @@ export function CoachPanel() {
       ) : null}
 
       {showHint && help ? (
-        <Panel tone="accent" title={help.advice.label} live>
+        <Panel tone="accent" title={help.advice.label}>
           <p className="font-display text-2xl text-accent">{ACTION_NAMES[help.advice.action]}</p>
           {help.advice.fallback ? <p className="text-xs text-muted">{help.advice.fallback}</p> : null}
           <p className="mt-1.5 text-sm leading-relaxed">{help.advice.why}</p>
@@ -162,11 +166,16 @@ function DeviationLine({ cards, up, tc, canSurrender }: { cards: readonly import
   return <p className={cx("mt-2 rounded-md px-2 py-1.5 text-xs leading-relaxed", d.active ? "bg-accent/15 text-fg" : "bg-fg/5 text-muted")}>{d.text}</p>;
 }
 
+const feedbackText = (f: Feedback) =>
+  f.correct
+    ? `Correct. ${f.advice.label}: ${ACTION_NAMES[f.chosen]}.`
+    : `Missed. ${f.advice.label}: book play was ${ACTION_NAMES[f.advice.action]}${f.evLoss > 0.0005 ? `, costing ${f.evLoss.toFixed(3)} bets` : ""}.`;
+
 function FeedbackLine() {
   const { state } = useTable();
   const f = state.feedback!;
   return (
-    <p key={f.key} className={cx("pop rounded-lg px-3 py-2 text-sm ring-1", f.correct ? "bg-good/10 ring-good/40" : "bg-bad/10 ring-bad/40")} aria-live="polite">
+    <p key={f.key} className={cx("pop rounded-lg px-3 py-2 text-sm ring-1", f.correct ? "bg-good/10 ring-good/40" : "bg-bad/10 ring-bad/40")}>
       {f.correct ? (
         <>
           <b className="text-good">Correct.</b> {f.advice.label}: {ACTION_NAMES[f.chosen]}.

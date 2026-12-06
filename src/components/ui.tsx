@@ -1,9 +1,25 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 
 export function cx(...xs: (string | false | null | undefined)[]) {
   return xs.filter(Boolean).join(" ");
+}
+
+const ARROW_STEP: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+
+/** Arrow keys for a role="radiogroup" (WAI-ARIA radio group): focus and pick the next or previous radio, wrapping at the ends. */
+export function radioArrows(pick: (i: number) => void) {
+  return (e: KeyboardEvent<HTMLElement>) => {
+    const step = ARROW_STEP[e.key];
+    const radios = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')];
+    const from = radios.indexOf(e.target as HTMLElement);
+    if (!step || from < 0) return;
+    e.preventDefault();
+    const i = (from + step + radios.length) % radios.length;
+    radios[i].focus();
+    pick(i);
+  };
 }
 
 export function Segmented<T extends string | number>({
@@ -20,7 +36,7 @@ export function Segmented<T extends string | number>({
   size?: "sm" | "md";
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-full bg-fg/6 p-1 ring-1 ring-fg/10">
+    <div role="radiogroup" aria-label={label} onKeyDown={radioArrows((i) => onChange(options[i].value))} className="inline-flex rounded-full bg-fg/6 p-1 ring-1 ring-fg/10">
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -28,6 +44,7 @@ export function Segmented<T extends string | number>({
             key={String(o.value)}
             role="radio"
             aria-checked={on}
+            tabIndex={on ? 0 : -1}
             title={o.title}
             onClick={() => onChange(o.value)}
             className={cx(
