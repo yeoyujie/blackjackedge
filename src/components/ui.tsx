@@ -20,7 +20,7 @@ export function Segmented<T extends string | number>({
   size?: "sm" | "md";
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-full bg-shade/25 p-1 ring-1 ring-fg/10">
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-full bg-fg/6 p-1 ring-1 ring-fg/10">
       {options.map((o) => {
         const on = o.value === value;
         return (

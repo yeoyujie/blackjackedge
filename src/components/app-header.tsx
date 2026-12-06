@@ -62,7 +62,7 @@ export function AppHeader() {
             className="rounded-md px-3 py-1.5 text-sm font-semibold text-muted ring-1 ring-fg/10 hover:text-fg"
             aria-haspopup="dialog"
           >
-            Table settings
+            Settings
           </button>
           <AccountButton />
         </div>

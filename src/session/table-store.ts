@@ -81,7 +81,8 @@ export type TableAction =
   | { type: "resetSession" }
   | { type: "shuffle" }
   | { type: "hydrate"; settings: Settings; session: SessionData; bankroll: number; seed: number }
-  | { type: "replaceSession"; session: SessionData };
+  | { type: "replaceSession"; session: SessionData }
+  | { type: "appearance"; patch: Partial<Appearance> };
 
 export function initTable(seed: number): TableState {
   return {
@@ -237,6 +238,8 @@ export function tableReducer(s: TableState, a: TableAction): TableState {
     }
     case "replaceSession":
       return { ...s, session: a.session };
+    case "appearance":
+      return { ...s, settings: { ...s.settings, appearance: { ...s.settings.appearance, ...a.patch, updatedAt: Date.now() } } };
     case "deal":
       return startRound(s);
     case "dealRig":
