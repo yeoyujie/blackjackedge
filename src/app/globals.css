@@ -37,7 +37,7 @@
   --card-face-font: var(--font-geist), system-ui, sans-serif;
   --display-style: normal;
   --display-weight: 600;
-  --print-tracking: 0.18em;
+  --print-tracking: 0.1em;
 
   --bg: #0e1013;
   --surface: #16191e;
@@ -84,7 +84,7 @@
   --card-face-font: var(--font-geist), system-ui, sans-serif;
   --display-style: normal;
   --display-weight: 500;
-  --print-tracking: 0.22em;
+  --print-tracking: 0.1em;
 
   --bg: #060a1c;
   --surface: #0d1430;
@@ -343,7 +343,6 @@ body {
 }
 [data-theme="studio"] .felt-print {
   opacity: 0.5;
-  font-size: 0.85em;
 }
 [data-theme="studio"] .felt-arc {
   stroke-opacity: 0.16;
