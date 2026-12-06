@@ -5,11 +5,11 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
   return (
     <html lang="en">
       <body style={{ margin: 0, minHeight: "100vh", display: "grid", placeItems: "center", background: "#0e1013", color: "#eceef1", font: "16px system-ui, sans-serif" }}>
-        <title>Something went wrong · Hole Card</title>
+        <title>Something went wrong · Blackjack Edge</title>
         <main style={{ maxWidth: 420, padding: 24, textAlign: "center" }}>
           <h1 style={{ fontSize: 28, fontWeight: 600, margin: "0 0 8px" }}>Something went wrong</h1>
           <p style={{ color: "#9aa1ac", margin: "0 0 24px", lineHeight: 1.5 }}>
-            Hole Card couldn&apos;t load. Your bankroll and stats are saved on this device, so nothing is lost.
+            Blackjack Edge couldn&apos;t load. Your bankroll and stats are saved on this device, so nothing is lost.
           </p>
           <button
             onClick={() => retry()}

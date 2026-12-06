@@ -27,7 +27,7 @@ export function AppHeader() {
     <header className="sticky top-0 z-30 border-b border-fg/5 bg-bg/90 backdrop-blur">
       <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2.5">
         <Link href="/" className="font-display display-italic text-2xl tracking-tight text-fg">
-          Hole Card
+          Blackjack Edge
         </Link>
         <nav aria-label="Main" className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto md:order-none md:w-auto">
           {NAV.map((n) => {

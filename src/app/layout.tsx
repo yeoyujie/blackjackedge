@@ -12,8 +12,8 @@ const bodoni = Bodoni_Moda({ variable: "--font-bodoni", subsets: ["latin"], styl
 const unbounded = Unbounded({ variable: "--font-unbounded", subsets: ["latin"], preload: false });
 
 export const metadata: Metadata = {
-  title: "Hole Card: blackjack strategy trainer",
-  description: "Play real shoes, drill any spot on demand, and get coached on why each play is right.",
+  title: "Blackjack Edge: learn to beat the house",
+  description: "A free blackjack strategy trainer. Play real shoes, drill any hand on demand, and get coached on why each play is right.",
 };
 
 export const viewport: Viewport = { themeColor: "#0e1013" };

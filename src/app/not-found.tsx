@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FallbackPage, primaryAction, secondaryAction } from "@/components/fallback-page";
 
-export const metadata = { title: "Page not found · Hole Card" };
+export const metadata = { title: "Page not found · Blackjack Edge" };
 
 export default function NotFound() {
   return (

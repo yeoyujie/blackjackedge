@@ -1,12 +1,12 @@
 import { ImageResponse } from "next/og";
 import { geist, markDataUri } from "@/brand/mark";
 
-export const alt = "Hole Card: blackjack strategy trainer";
+export const alt = "Blackjack Edge: learn to beat the house";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const TITLE = "Hole Card";
-const LINES = ["Blackjack strategy trainer.", "Drill any hand on demand,", "and learn why each play is right."];
+const TITLE = "Blackjack Edge";
+const LINES = ["Learn to beat the house.", "Drill any hand on demand", "and see why each play is right."];
 
 export default async function OpenGraphImage() {
   const fonts = [...(await geist(600, TITLE)), ...(await geist(400, LINES.join(" ")))];
@@ -26,8 +26,8 @@ export default async function OpenGraphImage() {
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          <div style={{ fontSize: 132, fontWeight: 600, letterSpacing: -5, lineHeight: 1 }}>{TITLE}</div>
-          <div style={{ display: "flex", flexDirection: "column", marginTop: 36, fontSize: 40, lineHeight: 1.3, color: "#b9cdc2" }}>
+          <div style={{ fontSize: 120, fontWeight: 600, letterSpacing: -4, lineHeight: 1 }}>{TITLE}</div>
+          <div style={{ display: "flex", flexDirection: "column", marginTop: 32, fontSize: 40, lineHeight: 1.3, color: "#b9cdc2" }}>
             {LINES.map((l) => (
               <span key={l}>{l}</span>
             ))}
