@@ -390,9 +390,14 @@ export function ScenarioLab() {
             </div>
 
             <div className="mt-6 flex flex-wrap gap-2">
-              <button onClick={playOut} disabled={!two || !between} className="rounded-lg bg-primary px-4 py-2.5 font-bold text-on-primary hover:bg-primary-hover disabled:opacity-40" title={!between ? "Finish the current hand first" : undefined}>
+              <button onClick={playOut} disabled={!two || !between} className="rounded-lg bg-primary px-4 py-2.5 font-bold text-on-primary hover:bg-primary-hover disabled:opacity-40" aria-describedby={!between ? "play-busy" : undefined}>
                 Play this hand at the table
               </button>
+              {!between ? (
+                <p id="play-busy" className="self-center text-xs text-muted">
+                  <Link href="/" className="underline underline-offset-2 hover:text-fg">Finish the hand at the table</Link> first.
+                </p>
+              ) : null}
               {spotNow ? (
                 <>
                   <button onClick={() => drill([spotNow], `Drill: ${advice.label}`)} className="rounded-lg px-4 py-2.5 font-semibold ring-1 ring-fg/20 hover:bg-fg/5">
