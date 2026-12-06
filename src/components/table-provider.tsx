@@ -2,9 +2,12 @@
 
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useState, type Dispatch, type ReactNode } from "react";
 import type { AuthConfig } from "@/lib/auth-config";
+import { SPEED_MS } from "@/session/deal-timing";
 import { mergeSessions } from "@/session/stats";
-import { DEFAULT_SETTINGS, initTable, tableReducer, type Settings, type TableAction, type TableState } from "@/session/table-store";
+import { DEFAULT_SETTINGS, initTable, tableReducer, type Settings, type SoundSettings, type TableAction, type TableState } from "@/session/table-store";
 import { EMPTY_SESSION, type SessionData } from "@/session/types";
+import { soundCues } from "@/sound/cues";
+import { sound } from "@/sound/engine";
 import { applyAppearance, DEFAULT_APPEARANCE, parseAppearance } from "@/theme/appearance";
 
 interface Ctx {
@@ -29,6 +32,44 @@ function read<T>(key: string, fallback: T): T {
   }
 }
 
+function parseSound(x: Partial<SoundSettings> | undefined): SoundSettings {
+  const d = DEFAULT_SETTINGS.sound;
+  return {
+    muted: typeof x?.muted === "boolean" ? x.muted : d.muted,
+    volume: typeof x?.volume === "number" && x.volume >= 0 && x.volume <= 1 ? x.volume : d.volume,
+  };
+}
+
+/**
+ * Plays the sounds for each change at the table. Every hand you play goes through this store
+ * (table, drills, Scenario Lab), while Lab simulations never do, so they stay silent.
+ */
+function useTableSounds(state: TableState, ready: boolean) {
+  const { muted, volume } = state.settings.sound;
+  useEffect(() => sound.setLevel(volume, muted), [volume, muted]);
+
+  useEffect(() => {
+    if (!ready) return;
+    sound.preload();
+    const unlock = () => sound.unlock();
+    window.addEventListener("pointerdown", unlock, { capture: true });
+    window.addEventListener("keydown", unlock, { capture: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlock, { capture: true });
+      window.removeEventListener("keydown", unlock, { capture: true });
+    };
+  }, [ready]);
+
+  const prev = useRef<{ game: TableState["game"]; bet: number } | null>(null);
+  const ms = SPEED_MS[state.settings.dealSpeed];
+  useEffect(() => {
+    if (!ready) return;
+    const next = { game: state.game, bet: state.bet };
+    if (prev.current) sound.play(soundCues(prev.current, next, ms));
+    prev.current = next;
+  }, [ready, state.game, state.bet, ms]);
+}
+
 export function TableProvider({ children, auth }: { children: ReactNode; auth: AuthConfig }) {
   const [state, dispatch] = useReducer(tableReducer, 1, initTable);
   const ready = state.hydrated;
@@ -41,6 +82,7 @@ export function TableProvider({ children, auth }: { children: ReactNode; auth: A
       ...stored,
       rules: { ...DEFAULT_SETTINGS.rules, ...stored.rules },
       appearance: parseAppearance(stored.appearance) ?? DEFAULT_APPEARANCE,
+      sound: parseSound(stored.sound),
     };
     const session = read<SessionData>(KEY.session, EMPTY_SESSION);
     const bankroll = read<number>(KEY.bankroll, settings.startingBankroll);
@@ -57,6 +99,8 @@ export function TableProvider({ children, auth }: { children: ReactNode; auth: A
     mq.addEventListener("change", apply);
     return () => mq.removeEventListener("change", apply);
   }, [ready, appearance]);
+
+  useTableSounds(state, ready);
 
   // Persist (debounced) — only between hands for the bankroll so a reload can't dodge a loss mid-hand.
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);

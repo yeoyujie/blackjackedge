@@ -22,6 +22,14 @@ export interface Settings {
   dealSpeed: DealSpeed;
   startingBankroll: number;
   appearance: Appearance;
+  /** Kept on this device only: you may want sound at your desk and not on your phone. */
+  sound: SoundSettings;
+}
+
+export interface SoundSettings {
+  muted: boolean;
+  /** 0 to 1. */
+  volume: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -32,6 +40,7 @@ export const DEFAULT_SETTINGS: Settings = {
   dealSpeed: "normal",
   startingBankroll: 1000,
   appearance: DEFAULT_APPEARANCE,
+  sound: { muted: false, volume: 0.7 },
 };
 
 export interface Feedback {
