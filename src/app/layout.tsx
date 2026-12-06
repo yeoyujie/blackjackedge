@@ -12,6 +12,8 @@ const bodoni = Bodoni_Moda({ variable: "--font-bodoni", subsets: ["latin"], styl
 const unbounded = Unbounded({ variable: "--font-unbounded", subsets: ["latin"], preload: false });
 
 export const metadata: Metadata = {
+  // Vercel sets the production hostname without a scheme; share-card image URLs need an absolute origin.
+  metadataBase: new URL(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || "blackjackedge.vercel.app"}`),
   title: "Blackjack Edge: learn to beat the house",
   description: "A free blackjack strategy trainer. Play real shoes, drill any hand on demand, and get coached on why each play is right.",
 };
