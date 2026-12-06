@@ -55,7 +55,9 @@ function ThemePreview({ id }: { id: (typeof THEMES)[number]["id"] }) {
           boxShadow: id === "classic" ? "inset 0 0 0 3px #3a1f1a" : id === "orbit" ? "0 0 12px -2px #b7a3ff, inset 0 0 0 1px #b7a3ff66" : "inset 0 0 0 1px #ffffff14",
         }}
       />
-      <span className="card card-back absolute bottom-3 left-6" data-back={t.defaults.back} style={{ ["--card-w" as string]: "18px" }} />
+      <span className="absolute bottom-3 left-6">
+        <span className="card card-back block" data-back={t.defaults.back} style={{ ["--card-w" as string]: "18px" }} />
+      </span>
       <span className="absolute right-2 top-6 bottom-2 w-8 rounded-md" style={{ background: t.preview.surface }} />
     </span>
   );
@@ -115,7 +117,7 @@ export function AppearancePanel() {
           value={a.table}
           onChange={(table) => set({ table })}
           options={[
-            { id: "auto" as const, name: "Theme default", render: dot(`conic-gradient(${TABLE_COLORS.find((c) => c.id === theme.defaults.table)!.swatch} 0 50%, transparent 50%)`) },
+            { id: "auto" as const, name: "Default", render: dot(`conic-gradient(${TABLE_COLORS.find((c) => c.id === theme.defaults.table)!.swatch} 0 50%, transparent 50%)`) },
             ...TABLE_COLORS.map((c) => ({ id: c.id, name: c.name, render: dot(c.swatch) })),
           ]}
         />
@@ -127,7 +129,7 @@ export function AppearancePanel() {
           value={a.back}
           onChange={(back) => set({ back })}
           options={[
-            { id: "auto" as const, name: "Theme default", render: <span className="card card-back block" data-back={theme.defaults.back} style={{ ["--card-w" as string]: "30px" }} /> },
+            { id: "auto" as const, name: "Default", render: <span className="card card-back block" data-back={theme.defaults.back} style={{ ["--card-w" as string]: "30px" }} /> },
             ...CARD_BACKS.map((b) => ({ id: b.id, name: b.name, render: <span className="card card-back block" data-back={b.id} style={{ ["--card-w" as string]: "30px" }} /> })),
           ]}
         />
@@ -139,7 +141,7 @@ export function AppearancePanel() {
           value={a.accent}
           onChange={(accent) => set({ accent })}
           options={[
-            { id: "auto" as const, name: "Theme default", render: dot(`conic-gradient(${ACCENTS.find((c) => c.id === theme.defaults.accent)!.swatch} 0 50%, transparent 50%)`) },
+            { id: "auto" as const, name: "Default", render: dot(`conic-gradient(${ACCENTS.find((c) => c.id === theme.defaults.accent)!.swatch} 0 50%, transparent 50%)`) },
             ...ACCENTS.map((c) => ({ id: c.id, name: c.name, render: dot(c.swatch) })),
           ]}
         />

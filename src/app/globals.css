@@ -82,9 +82,10 @@
   --body-face: var(--font-figtree), system-ui, sans-serif;
   --display-face: var(--font-unbounded), system-ui, sans-serif;
   --card-face-font: var(--font-geist), system-ui, sans-serif;
+  --print-face: var(--font-geist), system-ui, sans-serif;
   --display-style: normal;
   --display-weight: 500;
-  --print-tracking: 0.1em;
+  --print-tracking: 0.16em;
 
   --bg: #060a1c;
   --surface: #0d1430;
@@ -328,7 +329,7 @@ body {
 }
 
 .felt-print {
-  font-family: var(--display-face);
+  font-family: var(--print-face, var(--display-face));
   font-weight: var(--display-weight);
   color: var(--table-fg);
   opacity: 0.62;
@@ -400,15 +401,15 @@ body {
     repeating-linear-gradient(-45deg, transparent 0 5px, rgba(232, 226, 200, 0.14) 5px 6px);
 }
 [data-back="lattice"] .card-back,
-.card-back[data-back="lattice"] {
+.card.card-back[data-back="lattice"] {
   background: var(--lattice), #6d1f1a;
 }
 [data-back="navy"] .card-back,
-.card-back[data-back="navy"] {
+.card.card-back[data-back="navy"] {
   background: var(--lattice), #1d2c57;
 }
 [data-back="minimal"] .card-back,
-.card-back[data-back="minimal"] {
+.card.card-back[data-back="minimal"] {
   background:
     radial-gradient(circle at 50% 50%, var(--accent-dark) 0 calc(var(--card-w) * 0.045), transparent calc(var(--card-w) * 0.05)),
     linear-gradient(160deg, #262b33, #15181d);
@@ -418,7 +419,7 @@ body {
     0 6px 14px rgba(0, 0, 0, 0.35);
 }
 [data-back="holo"] .card-back,
-.card-back[data-back="holo"] {
+.card.card-back[data-back="holo"] {
   background:
     repeating-linear-gradient(45deg, transparent 0 6px, rgba(255, 255, 255, 0.12) 6px 7px),
     conic-gradient(from 210deg at 40% 40%, #7c7cff, #67d8ff, #b98cff, #ff9ad5, #8fe3c8, #7c7cff);
