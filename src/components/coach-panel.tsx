@@ -13,19 +13,19 @@ import { EVTable } from "./ev-table";
 import { useTable } from "./table-provider";
 import { ACTION_NAMES, cx, Kbd, money, Segmented } from "./ui";
 
-function Panel({ children, tone = "plain", title, live }: { children: React.ReactNode; tone?: "plain" | "warn" | "hint" | "good"; title?: string; live?: boolean }) {
+function Panel({ children, tone = "plain", title, live }: { children: React.ReactNode; tone?: "plain" | "warn" | "accent" | "good"; title?: string; live?: boolean }) {
   return (
     <section
       aria-live={live ? "polite" : undefined}
       className={cx(
         "rounded-xl p-4 ring-1",
         tone === "warn" && "bg-bad/10 ring-bad/50",
-        tone === "hint" && "bg-hint/8 ring-hint/40",
+        tone === "accent" && "bg-accent/8 ring-accent/40",
         tone === "good" && "bg-good/8 ring-good/40",
-        tone === "plain" && "bg-panel ring-white/8",
+        tone === "plain" && "bg-surface ring-fg/8",
       )}
     >
-      {title ? <h3 className="mb-1.5 text-sm font-bold text-chalk">{title}</h3> : null}
+      {title ? <h3 className="mb-1.5 text-sm font-bold text-fg">{title}</h3> : null}
       {children}
     </section>
   );
@@ -51,16 +51,16 @@ export function CoachPanel() {
           <p className="text-sm">
             You chose <b>{ACTION_NAMES[warning.action]}</b>. The book play is <b className="text-good">{ACTION_NAMES[warning.advice.action]}</b>.
           </p>
-          <p className="mt-1.5 text-sm text-chalk-dim leading-relaxed">{warning.advice.why}</p>
+          <p className="mt-1.5 text-sm text-muted leading-relaxed">{warning.advice.why}</p>
           <div className="mt-3">
             <EVTable evs={warning.evs} best={warning.advice.action} chosen={warning.action} compact />
           </div>
-          <p className="mt-2 text-[11px] text-chalk-dim">This attempt is already recorded as a miss.</p>
+          <p className="mt-2 text-[11px] text-muted">This attempt is already recorded as a miss.</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button onClick={() => dispatch({ type: "dismissWarning" })} className="rounded-md bg-chalk px-3 py-1.5 text-sm font-bold text-felt-deep">
+            <button onClick={() => dispatch({ type: "dismissWarning" })} className="rounded-md bg-primary px-3 py-1.5 text-sm font-bold text-on-primary">
               Change my play <Kbd>Esc</Kbd>
             </button>
-            <button onClick={() => dispatch({ type: "act", action: warning.action, force: true })} className="rounded-md px-3 py-1.5 text-sm font-semibold ring-1 ring-white/20 hover:bg-white/5">
+            <button onClick={() => dispatch({ type: "act", action: warning.action, force: true })} className="rounded-md px-3 py-1.5 text-sm font-semibold ring-1 ring-fg/20 hover:bg-fg/5">
               {ACTION_NAMES[warning.action]} anyway <Kbd>Enter</Kbd>
             </button>
           </div>
@@ -68,9 +68,9 @@ export function CoachPanel() {
       ) : null}
 
       {showHint && help ? (
-        <Panel tone="hint" title={help.advice.label} live>
-          <p className="font-display text-2xl text-hint">{ACTION_NAMES[help.advice.action]}</p>
-          {help.advice.fallback ? <p className="text-xs text-chalk-dim">{help.advice.fallback}</p> : null}
+        <Panel tone="accent" title={help.advice.label} live>
+          <p className="font-display text-2xl text-accent">{ACTION_NAMES[help.advice.action]}</p>
+          {help.advice.fallback ? <p className="text-xs text-muted">{help.advice.fallback}</p> : null}
           <p className="mt-1.5 text-sm leading-relaxed">{help.advice.why}</p>
           <div className="mt-3">
             <EVTable evs={help.evs} best={help.advice.action} compact />
@@ -80,13 +80,13 @@ export function CoachPanel() {
       ) : null}
 
       {game.phase === "player" && !showHint && !warning && mode !== "silent" ? (
-        <p className="px-1 text-sm text-chalk-dim">
-          Not sure? <button className="underline underline-offset-2 hover:text-chalk" onClick={() => dispatch({ type: "toggleHint", show: true })}>Show the book play</button> <Kbd>?</Kbd>
+        <p className="px-1 text-sm text-muted">
+          Not sure? <button className="underline underline-offset-2 hover:text-fg" onClick={() => dispatch({ type: "toggleHint", show: true })}>Show the book play</button> <Kbd>?</Kbd>
         </p>
       ) : null}
 
       {game.phase === "insurance" ? (
-        <Panel tone="hint" title="Insurance?">
+        <Panel tone="accent" title="Insurance?">
           <p className="text-sm leading-relaxed">{insuranceNote(settings.showCount ? tc : 0)}</p>
         </Panel>
       ) : null}
@@ -113,7 +113,7 @@ export function CoachPanel() {
               <li className="leading-relaxed">
                 Costliest leak: <b>{stats.leaks[0].label}</b>. You {ACTION_NAMES[stats.leaks[0].usual]?.toLowerCase()} where the book says {ACTION_NAMES[stats.leaks[0].correctPlay]?.toLowerCase()} ({stats.leaks[0].misses} of {stats.leaks[0].seen}).{" "}
                 <button
-                  className="font-semibold text-hint underline underline-offset-2"
+                  className="font-semibold text-accent underline underline-offset-2"
                   onClick={() => {
                     const spot = parseLabel(stats.leaks[0].label);
                     if (spot) dispatch({ type: "startDrill", drill: { id: "leak", name: `Drill: ${spotLabel(spot)}`, spots: [spot] } });
@@ -129,28 +129,28 @@ export function CoachPanel() {
       ) : null}
 
       {between && !state.drill ? (
-        <details className="group rounded-xl bg-panel ring-1 ring-white/8">
+        <details className="group rounded-xl bg-surface ring-1 ring-fg/8">
           <summary className="cursor-pointer list-none px-4 py-3 text-sm font-bold marker:hidden">
-            Practice a hand type <span className="font-normal text-chalk-dim">: deal only the spots you choose</span>
+            Practice a hand type <span className="font-normal text-muted">: deal only the spots you choose</span>
           </summary>
           <div className="grid gap-1.5 px-3 pb-3">
             {DRILL_SETS.map((d) => (
-              <button key={d.id} onClick={() => dispatch({ type: "startDrill", drill: { id: d.id, name: d.name, spots: d.spots() } })} className="rounded-lg px-3 py-2 text-left ring-1 ring-white/10 hover:ring-white/30">
+              <button key={d.id} onClick={() => dispatch({ type: "startDrill", drill: { id: d.id, name: d.name, spots: d.spots() } })} className="rounded-lg px-3 py-2 text-left ring-1 ring-fg/10 hover:ring-fg/30">
                 <span className="block text-sm font-semibold">{d.name}</span>
-                <span className="block text-xs text-chalk-dim">{d.blurb}</span>
+                <span className="block text-xs text-muted">{d.blurb}</span>
               </button>
             ))}
-            <Link href="/lab" className="px-1 pt-1 text-xs text-hint underline underline-offset-2">Or pick one exact spot in the Scenario Lab</Link>
+            <Link href="/lab" className="px-1 pt-1 text-xs text-accent underline underline-offset-2">Or pick one exact spot in the Scenario Lab</Link>
           </div>
         </details>
       ) : null}
 
       <div className="flex items-center gap-2 px-1 lg:hidden">
-        <span className="text-xs text-chalk-dim">Coach</span>
+        <span className="text-xs text-muted">Coach</span>
         <Segmented size="sm" label="Coach mode" value={mode} onChange={(coach) => dispatch({ type: "settings", patch: { coach } })} options={COACH_MODES.map((m) => ({ value: m.id, label: m.name }))} />
       </div>
-      <p className="px-1 text-xs text-chalk-dim">
-        Coach: <b className="text-chalk">{COACH_MODES.find((m) => m.id === mode)!.name}</b>. {COACH_MODES.find((m) => m.id === mode)!.blurb}
+      <p className="px-1 text-xs text-muted">
+        Coach: <b className="text-fg">{COACH_MODES.find((m) => m.id === mode)!.name}</b>. {COACH_MODES.find((m) => m.id === mode)!.blurb}
       </p>
     </div>
   );
@@ -159,7 +159,7 @@ export function CoachPanel() {
 function DeviationLine({ cards, up, tc, canSurrender }: { cards: readonly import("@/engine/cards").Rank[]; up: import("@/engine/cards").Rank; tc: number; canSurrender: boolean }) {
   const d = deviationFor(cards, up, tc, canSurrender);
   if (!d) return null;
-  return <p className={cx("mt-2 rounded-md px-2 py-1.5 text-xs leading-relaxed", d.active ? "bg-hint/15 text-chalk" : "bg-white/5 text-chalk-dim")}>{d.text}</p>;
+  return <p className={cx("mt-2 rounded-md px-2 py-1.5 text-xs leading-relaxed", d.active ? "bg-accent/15 text-fg" : "bg-fg/5 text-muted")}>{d.text}</p>;
 }
 
 function FeedbackLine() {
@@ -194,10 +194,10 @@ function HandReview() {
             <div className="flex items-baseline gap-2">
               <span aria-hidden className={d.correct ? "text-good" : "text-bad"}>{d.correct ? "✓" : "✗"}</span>
               <span className="font-semibold">{d.label}</span>
-              <span className="ml-auto text-xs text-chalk-dim">{ACTION_NAMES[d.chosen]}</span>
+              <span className="ml-auto text-xs text-muted">{ACTION_NAMES[d.chosen]}</span>
             </div>
             {!d.correct ? (
-              <div className="ml-5 mt-0.5 text-chalk-dim leading-relaxed">
+              <div className="ml-5 mt-0.5 text-muted leading-relaxed">
                 Book: <b className="text-good">{ACTION_NAMES[d.recommended]}</b>
                 {d.evLoss > 0.0005 ? <> (you gave up {d.evLoss.toFixed(3)} bets, about {money(d.evLoss * state.game.lastBet)} at this stake)</> : null}. {d.why}
               </div>
@@ -212,7 +212,7 @@ function HandReview() {
 function BetGuardrail({ bet, bankroll }: { bet: number; bankroll: number }) {
   const pct = bankroll > 0 ? (bet / bankroll) * 100 : 100;
   const units = bankroll > 0 ? Math.floor(bankroll / Math.max(bet, 1)) : 0;
-  const tone = pct <= 2 ? "text-good" : pct <= 5 ? "text-chalk" : "text-bad";
+  const tone = pct <= 2 ? "text-good" : pct <= 5 ? "text-fg" : "text-bad";
   return (
     <li className="leading-relaxed">
       Bet is <b className={cx("tabular-nums", tone)}>{pct.toFixed(1)}%</b> of your bankroll ({units} bets deep).{" "}

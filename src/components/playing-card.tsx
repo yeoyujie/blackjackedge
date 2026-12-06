@@ -19,14 +19,14 @@ export function PlayingCard({ card, faceDown, delayMs = 0, flip, small }: { card
       role="img"
       aria-label={`${RANK_NAME[card.rank] ?? card.rank} of ${SUIT_NAME[card.suit]}`}
     >
-      <span className="absolute left-[8%] top-[5%] flex flex-col items-center leading-none font-display font-bold" style={{ fontSize: "calc(var(--card-w) * 0.24)" }}>
+      <span className="absolute left-[8%] top-[5%] flex flex-col items-center leading-none font-bold" style={{ fontSize: "calc(var(--card-w) * 0.24)" }}>
         {card.rank}
         <span style={{ fontSize: "calc(var(--card-w) * 0.2)" }}>{s}</span>
       </span>
       <span className="absolute inset-0 grid place-items-center" style={{ fontSize: "calc(var(--card-w) * 0.5)" }} aria-hidden>
         {s}
       </span>
-      <span className="absolute right-[8%] bottom-[5%] flex rotate-180 flex-col items-center leading-none font-display font-bold" style={{ fontSize: "calc(var(--card-w) * 0.24)" }} aria-hidden>
+      <span className="absolute right-[8%] bottom-[5%] flex rotate-180 flex-col items-center leading-none font-bold" style={{ fontSize: "calc(var(--card-w) * 0.24)" }} aria-hidden>
         {card.rank}
         <span style={{ fontSize: "calc(var(--card-w) * 0.2)" }}>{s}</span>
       </span>

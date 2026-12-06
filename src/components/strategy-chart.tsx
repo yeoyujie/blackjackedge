@@ -14,14 +14,14 @@ import { cx, Toggle } from "./ui";
 type Cell = "H" | "S" | "D" | "Ds" | "P" | "R" | "Rs" | "Rp";
 
 const STYLE: Record<Cell, string> = {
-  H: "bg-stock/85 text-ink",
-  S: "bg-felt-line text-chalk",
-  D: "bg-hint text-felt-deep",
-  Ds: "bg-hint/60 text-felt-deep",
-  P: "bg-[#c7a8ff] text-felt-deep",
-  R: "bg-bad/80 text-felt-deep",
-  Rs: "bg-bad/55 text-felt-deep",
-  Rp: "bg-bad/55 text-felt-deep",
+  H: "bg-(--chart-h) text-(--chart-h-ink) ring-1 ring-inset ring-fg/10",
+  S: "bg-(--chart-s) text-(--chart-s-ink)",
+  D: "bg-(--chart-d) text-(--chart-d-ink)",
+  Ds: "bg-(--chart-ds) text-(--chart-ds-ink)",
+  P: "bg-(--chart-p) text-(--chart-p-ink)",
+  R: "bg-(--chart-r) text-(--chart-r-ink)",
+  Rs: "bg-(--chart-rs) text-(--chart-rs-ink)",
+  Rp: "bg-(--chart-rs) text-(--chart-rs-ink)",
 };
 
 const LEGEND: [Cell, string][] = [
@@ -76,11 +76,11 @@ export function StrategyChart() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-4xl">Basic strategy chart</h1>
-          <p className="mt-1 text-chalk-dim">
-            Built for your table: <b className="text-chalk">{rulesLabel(rules)}</b>. Click any cell to open it in the Scenario Lab.
+          <p className="mt-1 text-muted">
+            Built for your table: <b className="text-fg">{rulesLabel(rules)}</b>. Click any cell to open it in the Scenario Lab.
           </p>
         </div>
-        <div className="w-72 rounded-lg bg-panel px-3 ring-1 ring-white/8">
+        <div className="w-72 rounded-lg bg-surface px-3 ring-1 ring-fg/8">
           <Toggle label="Overlay my accuracy" hint="Coral dot: you've missed it. Mint dot: you've always played it right." checked={mine} onChange={setMine} />
         </div>
       </div>
@@ -98,16 +98,16 @@ export function StrategyChart() {
         {rows.map((t) => (
           <section key={t.title} className="min-w-0">
             <h2 className="font-display text-2xl">{t.title}</h2>
-            <p className="mb-2 text-xs text-chalk-dim">{t.caption}</p>
+            <p className="mb-2 text-xs text-muted">{t.caption}</p>
             <div className="overflow-x-auto">
               <table className="w-full border-separate border-spacing-[3px] text-center text-xs">
                 <thead>
                   <tr>
-                    <th className="w-10 text-left font-normal text-chalk-dim" scope="col">
+                    <th className="w-10 text-left font-normal text-muted" scope="col">
                       <span className="sr-only">Your hand</span>
                     </th>
                     {UPCARDS.map((u) => (
-                      <th key={u} scope="col" className="font-display text-sm font-bold">
+                      <th key={u} scope="col" className="font-card text-sm font-bold">
                         {u}
                       </th>
                     ))}
@@ -116,7 +116,7 @@ export function StrategyChart() {
                 <tbody>
                   {t.rows.map((r) => (
                     <tr key={r.label}>
-                      <th scope="row" className="pr-1 text-left font-display text-sm font-bold whitespace-nowrap">
+                      <th scope="row" className="pr-1 text-left font-card text-sm font-bold whitespace-nowrap">
                         {r.label}
                       </th>
                       {UPCARDS.map((u) => {
@@ -132,7 +132,7 @@ export function StrategyChart() {
                             >
                               {c}
                               {mine && a ? (
-                                <span className={cx("absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full ring-2 ring-felt-deep", missed ? "bg-bad" : "bg-good")} aria-label={missed ? "You've missed this" : "Always correct"} />
+                                <span className={cx("absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full ring-2 ring-bg", missed ? "bg-bad" : "bg-good")} aria-label={missed ? "You've missed this" : "Always correct"} />
                               ) : null}
                             </Link>
                           </td>
@@ -146,7 +146,7 @@ export function StrategyChart() {
           </section>
         ))}
       </div>
-      <p className="mt-6 max-w-[70ch] text-xs text-chalk-dim leading-relaxed">
+      <p className="mt-6 max-w-[70ch] text-xs text-muted leading-relaxed">
         Hands of three or more cards follow the same totals, except that you can no longer double or surrender (use the fallback play). Charts follow standard total-dependent basic strategy for {rules.decks === 1 ? "single deck" : rules.decks === 2 ? "double deck" : "4–8 decks"}.
       </p>
     </div>

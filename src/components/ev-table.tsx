@@ -20,10 +20,10 @@ export function EVTable({ evs, best, chosen, compact }: { evs: ActionEVs; best: 
                 {a === best ? <span className="sr-only"> (best)</span> : null}
               </th>
               <td className="w-full px-1">
-                <div className="relative h-2 rounded-full bg-white/5" aria-hidden>
-                  <div className="absolute top-0 bottom-0 w-px bg-white/25 left-1/2" />
+                <div className="relative h-2 rounded-full bg-fg/5" aria-hidden>
+                  <div className="absolute top-0 bottom-0 w-px bg-fg/25 left-1/2" />
                   <div
-                    className={cx("absolute top-0 bottom-0 rounded-full", a === best ? "bg-good" : a === chosen ? "bg-bad" : "bg-chalk-dim/60")}
+                    className={cx("absolute top-0 bottom-0 rounded-full", a === best ? "bg-good" : a === chosen ? "bg-bad" : "bg-muted/60")}
                     style={v >= 0 ? { left: "50%", width: `${w}%` } : { right: "50%", width: `${w}%` }}
                   />
                 </div>
@@ -36,7 +36,7 @@ export function EVTable({ evs, best, chosen, compact }: { evs: ActionEVs; best: 
           );
         })}
       </tbody>
-      <caption className="caption-bottom pt-1.5 text-left text-[11px] text-chalk-dim">
+      <caption className="caption-bottom pt-1.5 text-left text-[11px] text-muted">
         Expected result per $1 bet, assuming best play afterwards (infinite-deck model).
       </caption>
     </table>

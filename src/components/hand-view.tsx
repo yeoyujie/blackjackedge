@@ -5,12 +5,12 @@ import { PlayingCard } from "./playing-card";
 import { cx, signedMoney } from "./ui";
 
 const RESULT: Record<HandResult, { text: string; tone: string }> = {
-  blackjack: { text: "Blackjack", tone: "bg-good text-felt-deep" },
-  win: { text: "Win", tone: "bg-good text-felt-deep" },
-  push: { text: "Push", tone: "bg-chalk text-felt-deep" },
-  lose: { text: "Lose", tone: "bg-black/50 text-chalk" },
-  bust: { text: "Bust", tone: "bg-black/50 text-bad" },
-  surrender: { text: "Surrendered", tone: "bg-black/50 text-chalk" },
+  blackjack: { text: "Blackjack", tone: "bg-good text-on-status" },
+  win: { text: "Win", tone: "bg-good text-on-status" },
+  push: { text: "Push", tone: "bg-primary text-on-primary" },
+  lose: { text: "Lose", tone: "bg-shade/50 text-fg" },
+  bust: { text: "Bust", tone: "bg-shade/50 text-bad" },
+  surrender: { text: "Surrendered", tone: "bg-shade/50 text-fg" },
 };
 
 export function CardFan({ cards, delays, hiddenIndex, flipIndex }: { cards: Card[]; delays: number[]; hiddenIndex?: number; flipIndex?: number }) {
@@ -30,7 +30,7 @@ export function TotalBadge({ cards, show, className }: { cards: Card[]; show: bo
   const t = handTotal(cards);
   const natural = cards.length === 2 && t.total === 21;
   return (
-    <span className={cx("rounded-full bg-black/45 px-2.5 py-0.5 text-sm font-bold tabular-nums ring-1 ring-white/10", t.total > 21 && "text-bad", className)}>
+    <span className={cx("rounded-full bg-shade/45 px-2.5 py-0.5 text-sm font-bold tabular-nums ring-1 ring-fg/10", t.total > 21 && "text-bad", className)}>
       {natural ? "BJ" : formatTotal(t)}
     </span>
   );
@@ -55,14 +55,14 @@ export function PlayerHandView({
     <div
       className={cx(
         "relative flex flex-col items-center gap-2 rounded-2xl px-3 pt-3 pb-2 transition-[background,box-shadow]",
-        active && multi && "bg-white/6 ring-1 ring-chalk/40",
+        active && multi && "bg-fg/6 ring-1 ring-primary/40",
       )}
       aria-current={active ? "true" : undefined}
     >
       <CardFan cards={hand.cards} delays={delays} />
       <div className="flex items-center gap-2">
         <TotalBadge cards={hand.cards} show={showTotal} />
-        <span className="rounded-full bg-chalk/10 px-2 py-0.5 text-xs font-semibold tabular-nums text-chalk" title="Bet on this hand">
+        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold tabular-nums text-fg" title="Bet on this hand">
           ${hand.bet}
           {hand.doubled ? " ×2" : ""}
         </span>

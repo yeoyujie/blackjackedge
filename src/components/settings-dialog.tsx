@@ -8,8 +8,8 @@ import { cx, Segmented, Toggle } from "./ui";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="py-4 border-t border-white/10 first:border-t-0">
-      <h3 className="font-display text-lg text-chalk mb-2">{title}</h3>
+    <section className="py-4 border-t border-fg/10 first:border-t-0">
+      <h3 className="font-display text-lg text-fg mb-2">{title}</h3>
       {children}
     </section>
   );
@@ -19,8 +19,8 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5">
       <span>
-        <span className="block text-sm font-semibold text-chalk">{label}</span>
-        {hint ? <span className="block text-xs text-chalk-dim mt-0.5 max-w-[30ch]">{hint}</span> : null}
+        <span className="block text-sm font-semibold text-fg">{label}</span>
+        {hint ? <span className="block text-xs text-muted mt-0.5 max-w-[30ch]">{hint}</span> : null}
       </span>
       {children}
     </div>
@@ -49,15 +49,15 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className="m-0 ml-auto h-dvh max-h-none w-full max-w-md bg-panel p-0 text-chalk shadow-2xl"
+      className="m-0 ml-auto h-dvh max-h-none w-full max-w-md bg-surface p-0 text-fg shadow-2xl"
       aria-label="Table settings"
     >
-      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-panel px-5 py-3.5">
+      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-fg/10 bg-surface px-5 py-3.5">
         <div>
           <h2 className="font-display text-2xl">Table settings</h2>
-          <p className="text-xs text-chalk-dim">{rulesLabel(r)}{midHand ? ". Changes apply from the next hand." : ""}</p>
+          <p className="text-xs text-muted">{rulesLabel(r)}{midHand ? ". Changes apply from the next hand." : ""}</p>
         </div>
-        <button onClick={onClose} className="rounded-md px-2.5 py-1 text-sm ring-1 ring-white/15 hover:bg-white/5" aria-label="Close settings">
+        <button onClick={onClose} className="rounded-md px-2.5 py-1 text-sm ring-1 ring-fg/15 hover:bg-fg/5" aria-label="Close settings">
           Done
         </button>
       </div>
@@ -71,11 +71,11 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
                 onClick={() => dispatch({ type: "settings", patch: { rules: { ...p.rules } } })}
                 className={cx(
                   "rounded-lg px-3 py-2 text-left ring-1 transition-colors",
-                  activePreset?.id === p.id ? "bg-chalk/10 ring-chalk/60" : "ring-white/10 hover:ring-white/30",
+                  activePreset?.id === p.id ? "bg-primary/10 ring-primary/60" : "ring-fg/10 hover:ring-fg/30",
                 )}
               >
                 <span className="block text-sm font-semibold">{p.name}</span>
-                <span className="block text-[11px] text-chalk-dim leading-snug">{p.blurb}</span>
+                <span className="block text-[11px] text-muted leading-snug">{p.blurb}</span>
               </button>
             ))}
           </div>
@@ -93,12 +93,12 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
               step={5}
               value={Math.round(r.penetration * 100)}
               onChange={(e) => setRules({ penetration: Number(e.target.value) / 100 })}
-              className="w-40 accent-[var(--color-chalk)]"
+              className="w-40 accent-[var(--color-fg)]"
               aria-label="Penetration percent"
             />
           </Row>
           <Row label="Reshuffle now" hint="Starts a fresh shoe between hands.">
-            <button disabled={midHand} onClick={() => dispatch({ type: "shuffle" })} className="rounded-md px-3 py-1.5 text-sm font-semibold ring-1 ring-white/15 hover:bg-white/5 disabled:opacity-40">
+            <button disabled={midHand} onClick={() => dispatch({ type: "shuffle" })} className="rounded-md px-3 py-1.5 text-sm font-semibold ring-1 ring-fg/15 hover:bg-fg/5 disabled:opacity-40">
               Shuffle
             </button>
           </Row>
@@ -139,10 +139,10 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
                 role="radio"
                 aria-checked={settings.coach === m.id}
                 onClick={() => dispatch({ type: "settings", patch: { coach: m.id } })}
-                className={cx("rounded-lg px-3 py-2 text-left ring-1", settings.coach === m.id ? "bg-chalk/10 ring-chalk/60" : "ring-white/10 hover:ring-white/30")}
+                className={cx("rounded-lg px-3 py-2 text-left ring-1", settings.coach === m.id ? "bg-primary/10 ring-primary/60" : "ring-fg/10 hover:ring-fg/30")}
               >
                 <span className="block text-sm font-semibold">{m.name}</span>
-                <span className="block text-xs text-chalk-dim">{m.blurb}</span>
+                <span className="block text-xs text-muted">{m.blurb}</span>
               </button>
             ))}
           </div>
@@ -163,7 +163,7 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
             <Segmented label="Starting bankroll" size="sm" value={settings.startingBankroll} onChange={(startingBankroll) => dispatch({ type: "settings", patch: { startingBankroll } })} options={[500, 1000, 5000, 10000].map((v) => ({ value: v, label: `$${v.toLocaleString()}` }))} />
           </Row>
           <div className="flex flex-wrap gap-2 pt-2">
-            <button disabled={midHand} onClick={() => dispatch({ type: "resetBankroll" })} className="rounded-md px-3 py-1.5 text-sm font-semibold ring-1 ring-white/15 hover:bg-white/5 disabled:opacity-40">
+            <button disabled={midHand} onClick={() => dispatch({ type: "resetBankroll" })} className="rounded-md px-3 py-1.5 text-sm font-semibold ring-1 ring-fg/15 hover:bg-fg/5 disabled:opacity-40">
               Reset bankroll
             </button>
             <button

@@ -12,13 +12,15 @@ export function FeltPrint({ rules }: { rules: Rules }) {
           <path id="arc-outer" d="M 50 24 Q 300 140 550 24" />
           <path id="arc-inner" d="M 110 68 Q 300 160 490 68" />
         </defs>
-        <path d="M 20 78 Q 300 205 580 78" fill="none" stroke="var(--color-chalk)" strokeOpacity="0.28" strokeWidth="1.2" />
+        <path className="felt-arc" d="M 20 78 Q 300 205 580 78" fill="none" strokeWidth="1.2" />
+        {/* Only drawn in the Orbit theme, where the line becomes an orbit. */}
+        <circle className="felt-planet" cx="479" cy="115.5" r="5" />
         <text className="felt-print" fontSize="24" fill="currentColor" textAnchor="middle">
           <textPath href="#arc-outer" startOffset="50%">
             {pays}
           </textPath>
         </text>
-        <text className="felt-print" fontSize="14" fontStyle="italic" fill="currentColor" textAnchor="middle">
+        <text className="felt-print display-italic" fontSize="14" fill="currentColor" textAnchor="middle">
           <textPath href="#arc-inner" startOffset="50%">
             {dealer}. {ins}.
           </textPath>

@@ -1,75 +1,388 @@
 @import "tailwindcss";
 
+/*
+ * Theme system. Components only use role tokens (bg, surface, fg, muted, primary, accent…).
+ * <html data-theme data-scheme data-table data-back data-accent> decides what those roles look like.
+ * Layers, in order: theme palette → light scheme → table color → card back → accent.
+ */
 @theme inline {
-  --font-sans: var(--font-figtree);
-  --font-display: var(--font-bodoni);
+  --font-sans: var(--body-face);
+  --font-display: var(--display-face);
+  --font-card: var(--card-face-font);
 
-  --color-felt: #0f4d3a;
-  --color-felt-deep: #08291f;
-  --color-felt-line: #2c6b55;
-  --color-rail: #3a1f1a;
-  --color-rail-light: #5a332a;
-  --color-chalk: #e8e2c8;
-  --color-chalk-dim: #a9b8a6;
-  --color-stock: #fbf8f0;
-  --color-ink: #1c1a17;
-  --color-ink-red: #b3261e;
-  --color-good: #7fd8a6;
-  --color-bad: #ff8a70;
-  --color-hint: #9cc9ff;
-  --color-panel: #102a22;
-  --color-panel-2: #163a2f;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-accent: var(--accent);
+  --color-on-status: var(--on-status);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-shade: var(--shade);
+  --color-card-face: var(--card-paper);
+  --color-card-ink: var(--card-ink-color);
+  --color-card-red: var(--card-red-color);
 }
 
+/* ---------- themes (dark by default) ---------- */
+:root,
+[data-theme="studio"] {
+  --body-face: var(--font-geist), system-ui, sans-serif;
+  --display-face: var(--font-geist), system-ui, sans-serif;
+  --card-face-font: var(--font-geist), system-ui, sans-serif;
+  --display-style: normal;
+  --display-weight: 600;
+  --print-tracking: 0.18em;
+
+  --bg: #0e1013;
+  --surface: #16191e;
+  --surface-2: #1f232a;
+  --fg: #eceef1;
+  --muted: #9aa1ac;
+  --line: #2c323b;
+  --primary: #eceef1;
+  --on-primary: #0e1013;
+  --primary-hover: #ffffff;
+  --shade: #000;
+
+  --good-dark: #6fd49b;
+  --bad-dark: #ff8a70;
+  --table-fg: #eef1ee;
+}
+
+[data-theme="classic"] {
+  --body-face: var(--font-figtree), system-ui, sans-serif;
+  --display-face: var(--font-bodoni), Georgia, serif;
+  --card-face-font: var(--font-bodoni), Georgia, serif;
+  --display-style: italic;
+  --display-weight: 500;
+  --print-tracking: 0.08em;
+
+  --bg: #08291f;
+  --surface: #102a22;
+  --surface-2: #163a2f;
+  --fg: #e8e2c8;
+  --muted: #a9b8a6;
+  --line: #2c6b55;
+  --primary: #e8e2c8;
+  --on-primary: #08291f;
+  --primary-hover: #ffffff;
+
+  --good-dark: #7fd8a6;
+  --bad-dark: #ff8a70;
+  --table-fg: #e8e2c8;
+}
+
+[data-theme="orbit"] {
+  --body-face: var(--font-figtree), system-ui, sans-serif;
+  --display-face: var(--font-unbounded), system-ui, sans-serif;
+  --card-face-font: var(--font-geist), system-ui, sans-serif;
+  --display-style: normal;
+  --display-weight: 500;
+  --print-tracking: 0.22em;
+
+  --bg: #060a1c;
+  --surface: #0d1430;
+  --surface-2: #151e45;
+  --fg: #e4e8ff;
+  --muted: #939bc9;
+  --line: #2a3566;
+  --primary: #e4e8ff;
+  --on-primary: #060a1c;
+  --primary-hover: #ffffff;
+
+  --good-dark: #79e0b0;
+  --bad-dark: #ff8f86;
+  --table-fg: #e4e8ff;
+}
+
+/* Status + accent colors for dark surfaces, and the strategy-chart palette. */
 :root {
-  color-scheme: dark;
+  --good: var(--good-dark);
+  --bad: var(--bad-dark);
+  --accent: var(--accent-dark);
+  --on-status: var(--bg);
+
+  --chart-h: #ebe6d6;
+  --chart-h-ink: #1c1a17;
+  --chart-s: #2f6a55;
+  --chart-s-ink: #f1f1ea;
+  --chart-d: var(--accent-dark);
+  --chart-d-ink: #0e1013;
+  --chart-ds: color-mix(in oklab, var(--accent-dark) 58%, var(--bg));
+  --chart-ds-ink: #f4f5f7;
+  --chart-p: #c7a8ff;
+  --chart-p-ink: #120d22;
+  --chart-r: var(--bad-dark);
+  --chart-r-ink: #1a0b07;
+  --chart-rs: color-mix(in oklab, var(--bad-dark) 55%, var(--bg));
+  --chart-rs-ink: #fff3ef;
+
   --deal-ms: 260ms;
   --card-w: clamp(54px, 8.4vw, 92px);
+  color-scheme: dark;
 }
 
+/* Studio light. The table stays a dark "island" (see .felt), like a lit table in a bright room. */
+[data-theme="studio"][data-scheme="light"] {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #eceef2;
+  --fg: #14171c;
+  --muted: #5b6370;
+  --line: #d9dde4;
+  --primary: #14171c;
+  --on-primary: #ffffff;
+  --primary-hover: #2b313a;
+  --shade: #14171c;
+
+  --good: #12784a;
+  --bad: #c13d1c;
+  --accent: var(--accent-light);
+  --on-status: #ffffff;
+
+  --chart-h: #ffffff;
+  --chart-h-ink: #14171c;
+  --chart-s: #1f6b4f;
+  --chart-s-ink: #ffffff;
+  --chart-d: var(--accent-light);
+  --chart-d-ink: #ffffff;
+  --chart-ds: color-mix(in oklab, var(--accent-light) 28%, #fff);
+  --chart-ds-ink: #14171c;
+  --chart-p: #7c55cc;
+  --chart-p-ink: #ffffff;
+  --chart-r: #c13d1c;
+  --chart-r-ink: #ffffff;
+  --chart-rs: #f4c7bb;
+  --chart-rs-ink: #14171c;
+}
+
+/* ---------- table colors ---------- */
+[data-table="green"] {
+  --table-hi: #1a6a50;
+  --table: #0f4d3a;
+  --table-lo: #0b3d2e;
+  --table-deep: #08291f;
+  --rail: #3a1f1a;
+  --rail-hi: #5a332a;
+}
+[data-table="blue"] {
+  --table-hi: #22618f;
+  --table: #134468;
+  --table-lo: #0d3350;
+  --table-deep: #08213a;
+  --rail: #2a2030;
+  --rail-hi: #4a3a50;
+}
+[data-table="crimson"] {
+  --table-hi: #82283a;
+  --table: #5c1824;
+  --table-lo: #46121c;
+  --table-deep: #2c0b12;
+  --rail: #2a1a14;
+  --rail-hi: #4a3024;
+}
+[data-table="graphite"] {
+  --table-hi: #444a53;
+  --table: #2d3138;
+  --table-lo: #22252a;
+  --table-deep: #16181b;
+  --rail: #111214;
+  --rail-hi: #2c2e33;
+}
+[data-table="nebula"] {
+  --table-hi: #46338c;
+  --table: #2b2264;
+  --table-lo: #1b1a4b;
+  --table-deep: #0c1030;
+  --rail: #1a1440;
+  --rail-hi: #3a2f7a;
+}
+
+/* ---------- accents: one tint for dark surfaces, one shade for light ---------- */
+[data-accent="blue"] {
+  --accent-dark: #8ab4ff;
+  --accent-light: #2f5fd0;
+}
+[data-accent="violet"] {
+  --accent-dark: #b7a3ff;
+  --accent-light: #6a46d8;
+}
+[data-accent="teal"] {
+  --accent-dark: #6fd6d0;
+  --accent-light: #0f7c78;
+}
+[data-accent="amber"] {
+  --accent-dark: #f5c46b;
+  --accent-light: #9a5b00;
+}
+[data-accent="rose"] {
+  --accent-dark: #ff9ec4;
+  --accent-light: #b8306a;
+}
+
+/* ---------- page ---------- */
 html,
 body {
-  background: var(--color-felt-deep);
-  color: var(--color-chalk);
+  background: var(--bg);
+  color: var(--fg);
 }
-
 body {
-  font-family: var(--font-figtree), system-ui, sans-serif;
+  font-family: var(--body-face);
   font-feature-settings: "tnum" 1;
 }
-
-/* The table: baize with a soft lamp falloff, wrapped in a padded leather rail. */
-.felt {
+[data-theme="orbit"] body {
+  /* A quiet, static star field. Nothing moves, so it's safe for reduced motion. */
   background:
-    radial-gradient(120% 90% at 50% 0%, #1a6a50 0%, var(--color-felt) 45%, #0b3d2e 80%, var(--color-felt-deep) 100%);
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.55) 50%, transparent 51%),
+    radial-gradient(1px 1px at 68% 9%, rgba(255, 255, 255, 0.4) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 85% 42%, rgba(200, 210, 255, 0.5) 50%, transparent 51%),
+    radial-gradient(1px 1px at 33% 66%, rgba(255, 255, 255, 0.35) 50%, transparent 51%),
+    radial-gradient(1px 1px at 52% 88%, rgba(255, 255, 255, 0.4) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 6% 79%, rgba(190, 180, 255, 0.45) 50%, transparent 51%),
+    radial-gradient(80% 60% at 80% 0%, rgba(90, 70, 190, 0.18), transparent 70%),
+    var(--bg);
+  background-size: 420px 420px, 420px 420px, 420px 420px, 420px 420px, 420px 420px, 420px 420px, 100% 100%, auto;
+  background-attachment: fixed;
+}
+
+@layer components {
+  .font-display {
+    font-weight: var(--display-weight);
+  }
+}
+.display-italic {
+  font-style: var(--display-style);
+}
+
+/* ---------- the table ---------- */
+@layer components {
+.felt {
+  /* The felt re-maps the role tokens, so anything on it reads correctly in light and dark themes. */
+  --fg: var(--table-fg);
+  --muted: color-mix(in oklab, var(--table-fg) 64%, var(--table));
+  --primary: var(--table-fg);
+  --on-primary: var(--table-deep);
+  --primary-hover: #ffffff;
+  --surface: color-mix(in oklab, var(--table-deep) 80%, transparent);
+  --surface-2: var(--table-lo);
+  --line: color-mix(in oklab, var(--table-fg) 22%, var(--table));
+  --good: var(--good-dark);
+  --bad: var(--bad-dark);
+  --accent: var(--accent-dark);
+  --on-status: var(--table-deep);
+  --shade: #000;
+  color: var(--fg);
+
+  background: radial-gradient(120% 90% at 50% 0%, var(--table-hi) 0%, var(--table) 45%, var(--table-lo) 80%, var(--table-deep) 100%);
+}
+}
+
+/* Classic: padded leather rail. */
+[data-theme="classic"] .felt {
   box-shadow:
-    inset 0 0 0 10px var(--color-rail),
-    inset 0 0 0 12px var(--color-rail-light),
+    inset 0 0 0 10px var(--rail),
+    inset 0 0 0 12px var(--rail-hi),
     inset 0 30px 80px rgba(0, 0, 0, 0.35);
 }
 @media (max-width: 640px) {
-  .felt {
+  [data-theme="classic"] .felt {
     box-shadow:
-      inset 0 0 0 5px var(--color-rail),
-      inset 0 0 0 6px var(--color-rail-light),
+      inset 0 0 0 5px var(--rail),
+      inset 0 0 0 6px var(--rail-hi),
       inset 0 20px 50px rgba(0, 0, 0, 0.35);
   }
 }
 
+/* Studio: no rail, just a crisp edge and a soft lift. */
+[data-theme="studio"] .felt {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    inset 0 24px 60px rgba(0, 0, 0, 0.28),
+    0 1px 2px rgba(0, 0, 0, 0.2);
+}
+[data-theme="studio"][data-scheme="light"] .felt {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    inset 0 24px 60px rgba(0, 0, 0, 0.28),
+    0 12px 30px -12px rgba(20, 23, 28, 0.35);
+}
+
+/* Orbit: the table glows faintly at its edge, with a few stars on the cloth. */
+[data-theme="orbit"] .felt {
+  background:
+    radial-gradient(1px 1px at 22% 30%, rgba(255, 255, 255, 0.5) 50%, transparent 51%),
+    radial-gradient(1px 1px at 76% 22%, rgba(255, 255, 255, 0.35) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 60% 70%, rgba(210, 200, 255, 0.4) 50%, transparent 51%),
+    radial-gradient(60% 50% at 30% 20%, color-mix(in oklab, var(--accent-dark) 18%, transparent), transparent 70%),
+    radial-gradient(120% 90% at 50% 0%, var(--table-hi) 0%, var(--table) 45%, var(--table-lo) 80%, var(--table-deep) 100%);
+  background-size: 300px 300px, 300px 300px, 300px 300px, 100% 100%, 100% 100%;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--accent-dark) 35%, transparent),
+    0 0 60px -20px color-mix(in oklab, var(--accent-dark) 45%, transparent);
+}
+
 .felt-print {
-  font-family: var(--font-bodoni), serif;
-  color: var(--color-chalk);
+  font-family: var(--display-face);
+  font-weight: var(--display-weight);
+  color: var(--table-fg);
   opacity: 0.62;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--print-tracking);
+}
+.felt-arc {
+  stroke: var(--table-fg);
+  stroke-opacity: 0.28;
+}
+.felt-planet {
+  display: none;
+}
+[data-theme="studio"] .felt-print {
+  opacity: 0.5;
+  font-size: 0.85em;
+}
+[data-theme="studio"] .felt-arc {
+  stroke-opacity: 0.16;
+}
+[data-theme="orbit"] .felt-arc {
+  stroke: var(--accent-dark);
+  stroke-opacity: 0.5;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+[data-theme="orbit"] .felt-planet {
+  display: inline;
+  fill: var(--accent-dark);
 }
 
 /* ---------- cards ---------- */
+:root {
+  --card-paper: #fbf8f0;
+  --card-ink-color: #1c1a17;
+  --card-red-color: #b3261e;
+}
+[data-theme="studio"] {
+  --card-paper: #ffffff;
+  --card-ink-color: #14171c;
+  --card-red-color: #d22f27;
+}
+[data-theme="orbit"] {
+  --card-paper: #f6f7ff;
+  --card-ink-color: #141838;
+  --card-red-color: #d63a5a;
+}
+
 .card {
   width: var(--card-w);
   aspect-ratio: 5 / 7;
   border-radius: calc(var(--card-w) * 0.09);
-  background: var(--color-stock);
-  color: var(--color-ink);
+  background: var(--card-paper);
+  color: var(--card-ink-color);
+  font-family: var(--card-face-font);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.6) inset,
     0 6px 14px rgba(0, 0, 0, 0.35),
@@ -78,16 +391,41 @@ body {
   user-select: none;
 }
 .card[data-red="true"] {
-  color: var(--color-ink-red);
-}
-.card-back {
-  background:
-    repeating-linear-gradient(45deg, transparent 0 5px, rgba(232, 226, 200, 0.14) 5px 6px),
-    repeating-linear-gradient(-45deg, transparent 0 5px, rgba(232, 226, 200, 0.14) 5px 6px),
-    #6d1f1a;
-  border: calc(var(--card-w) * 0.06) solid var(--color-stock);
+  color: var(--card-red-color);
 }
 
+/* Card backs. Each one also works as `.card-back[data-back=…]` so the settings preview can show it. */
+.card-back {
+  border: calc(var(--card-w) * 0.06) solid var(--card-paper);
+  --lattice: repeating-linear-gradient(45deg, transparent 0 5px, rgba(232, 226, 200, 0.14) 5px 6px),
+    repeating-linear-gradient(-45deg, transparent 0 5px, rgba(232, 226, 200, 0.14) 5px 6px);
+}
+[data-back="lattice"] .card-back,
+.card-back[data-back="lattice"] {
+  background: var(--lattice), #6d1f1a;
+}
+[data-back="navy"] .card-back,
+.card-back[data-back="navy"] {
+  background: var(--lattice), #1d2c57;
+}
+[data-back="minimal"] .card-back,
+.card-back[data-back="minimal"] {
+  background:
+    radial-gradient(circle at 50% 50%, var(--accent-dark) 0 calc(var(--card-w) * 0.045), transparent calc(var(--card-w) * 0.05)),
+    linear-gradient(160deg, #262b33, #15181d);
+  box-shadow:
+    inset 0 0 0 calc(var(--card-w) * 0.05) #15181d,
+    inset 0 0 0 calc(var(--card-w) * 0.062) color-mix(in oklab, var(--accent-dark) 55%, transparent),
+    0 6px 14px rgba(0, 0, 0, 0.35);
+}
+[data-back="holo"] .card-back,
+.card-back[data-back="holo"] {
+  background:
+    repeating-linear-gradient(45deg, transparent 0 6px, rgba(255, 255, 255, 0.12) 6px 7px),
+    conic-gradient(from 210deg at 40% 40%, #7c7cff, #67d8ff, #b98cff, #ff9ad5, #8fe3c8, #7c7cff);
+}
+
+/* ---------- motion ---------- */
 @keyframes deal-in {
   from {
     transform: translate(40vw, -30vh) rotate(18deg);
@@ -133,15 +471,15 @@ body {
 @keyframes pulse-ring {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(156, 201, 255, 0.55);
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 55%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 6px rgba(156, 201, 255, 0);
+    box-shadow: 0 0 0 6px transparent;
   }
 }
 .guide-ring {
   animation: pulse-ring 1.6s ease-in-out infinite;
-  outline: 2px solid var(--color-hint);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -169,14 +507,16 @@ body {
   border: 1px solid currentColor;
   opacity: 0.55;
   font-weight: 600;
+  font-family: var(--body-face);
+  font-style: normal;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-hint);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 dialog::backdrop {
-  background: rgba(2, 12, 9, 0.6);
+  background: rgba(2, 6, 12, 0.55);
   backdrop-filter: blur(2px);
 }

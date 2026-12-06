@@ -23,9 +23,9 @@ export function AppHeader() {
   const coach = COACH_MODES.find((m) => m.id === state.settings.coach)!;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-white/5 bg-felt-deep/90 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-fg/5 bg-bg/90 backdrop-blur">
       <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2.5">
-        <Link href="/" className="font-display text-2xl italic tracking-tight text-chalk">
+        <Link href="/" className="font-display display-italic text-2xl tracking-tight text-fg">
           Hole Card
         </Link>
         <nav aria-label="Main" className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto md:order-none md:w-auto">
@@ -38,7 +38,7 @@ export function AppHeader() {
                 aria-current={on ? "page" : undefined}
                 className={cx(
                   "whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-semibold transition-colors",
-                  on ? "bg-white/10 text-chalk" : "text-chalk-dim hover:text-chalk",
+                  on ? "bg-fg/10 text-fg" : "text-muted hover:text-fg",
                 )}
               >
                 {n.label}
@@ -48,7 +48,7 @@ export function AppHeader() {
         </nav>
         <div className="ml-auto flex items-center gap-2">
           <div className="hidden lg:flex items-center gap-2" title={coach.blurb}>
-            <span className="text-xs text-chalk-dim">Coach</span>
+            <span className="text-xs text-muted">Coach</span>
             <Segmented
               size="sm"
               label="Coach mode"
@@ -59,7 +59,7 @@ export function AppHeader() {
           </div>
           <button
             onClick={() => setOpen(true)}
-            className="rounded-md px-3 py-1.5 text-sm font-semibold text-chalk-dim ring-1 ring-white/10 hover:text-chalk"
+            className="rounded-md px-3 py-1.5 text-sm font-semibold text-muted ring-1 ring-fg/10 hover:text-fg"
             aria-haspopup="dialog"
           >
             Table settings

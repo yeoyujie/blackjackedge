@@ -84,7 +84,7 @@ export function TableView() {
 
   if (!ready)
     return (
-      <div className="felt m-3 flex flex-1 items-center justify-center rounded-[2rem] text-chalk-dim">Shuffling…</div>
+      <div className="felt m-3 flex flex-1 items-center justify-center rounded-[2rem] text-muted">Shuffling…</div>
     );
 
   const shoeUsed = penetrationUsed(game.shoe);
@@ -102,28 +102,28 @@ export function TableView() {
           <div className="flex items-start justify-between gap-3 text-xs">
             {settings.showCount ? <CountHUD /> : <span />}
             <div className="text-right" aria-label="Shoe">
-              <div className="flex items-center justify-end gap-2 text-chalk-dim">
+              <div className="flex items-center justify-end gap-2 text-muted">
                 <span>{settings.rules.decks}-deck shoe</span>
                 {cutCardReached(game.shoe) ? (
                   <span className="rounded-full bg-bad/20 px-2 py-0.5 font-semibold text-bad">Cut card out: shuffle next hand</span>
                 ) : game.freshShoe && game.roundId <= 1 ? null : game.freshShoe ? (
-                  <span className="rounded-full bg-hint/20 px-2 py-0.5 font-semibold text-hint">Fresh shoe</span>
+                  <span className="rounded-full bg-accent/20 px-2 py-0.5 font-semibold text-accent">Fresh shoe</span>
                 ) : null}
               </div>
-              <div className="relative mt-1.5 ml-auto h-1.5 w-36 rounded-full bg-black/35" title={`${Math.round(shoeUsed * 100)}% dealt`}>
-                <div className="absolute inset-y-0 left-0 rounded-full bg-chalk/70" style={{ width: `${shoeUsed * 100}%` }} />
+              <div className="relative mt-1.5 ml-auto h-1.5 w-36 rounded-full bg-shade/35" title={`${Math.round(shoeUsed * 100)}% dealt`}>
+                <div className="absolute inset-y-0 left-0 rounded-full bg-primary/70" style={{ width: `${shoeUsed * 100}%` }} />
                 <div className="absolute -top-1 -bottom-1 w-0.5 bg-bad" style={{ left: `${settings.rules.penetration * 100}%` }} title="Cut card" />
               </div>
             </div>
           </div>
 
           {drill ? (
-            <div className="mx-auto mt-2 flex items-center gap-3 rounded-full bg-hint/15 px-4 py-1.5 text-sm ring-1 ring-hint/40">
+            <div className="mx-auto mt-2 flex items-center gap-3 rounded-full bg-accent/15 px-4 py-1.5 text-sm ring-1 ring-accent/40">
               <span>
                 <b>{drill.name}</b>
-                <span className="text-chalk-dim">: {drill.spots.length} spot{drill.spots.length === 1 ? "" : "s"}, played out against the dealer</span>
+                <span className="text-muted">: {drill.spots.length} spot{drill.spots.length === 1 ? "" : "s"}, played out against the dealer</span>
               </span>
-              <button onClick={() => dispatch({ type: "stopDrill" })} className="font-semibold text-hint underline underline-offset-2">
+              <button onClick={() => dispatch({ type: "stopDrill" })} className="font-semibold text-accent underline underline-offset-2">
                 Back to the shoe
               </button>
             </div>
@@ -144,11 +144,11 @@ export function TableView() {
           {/* center message */}
           <div className="flex min-h-10 items-center justify-center text-center" aria-live="polite">
             {game.phase === "betting" ? (
-              <p className="font-display text-xl italic text-chalk/80">Place your bet and deal.</p>
+              <p className="font-display display-italic text-xl text-fg/80">Place your bet and deal.</p>
             ) : game.phase === "insurance" ? (
-              <p className="font-display text-xl italic">Dealer shows an ace. Insurance?</p>
+              <p className="font-display display-italic text-xl">Dealer shows an ace. Insurance?</p>
             ) : net !== null ? (
-              <p className={cx("pop font-display text-3xl", net > 0 ? "text-good" : net < 0 ? "text-bad" : "text-chalk")} style={{ animationDelay: `${resultDelay}ms` }}>
+              <p className={cx("pop font-display text-3xl", net > 0 ? "text-good" : net < 0 ? "text-bad" : "text-fg")} style={{ animationDelay: `${resultDelay}ms` }}>
                 {net === 0 ? "Push" : signedMoney(net)}
               </p>
             ) : null}
@@ -171,7 +171,7 @@ export function TableView() {
         </section>
 
         {/* ---------- controls ---------- */}
-        <section aria-label="Actions" className="rounded-2xl bg-panel p-3 ring-1 ring-white/8">
+        <section aria-label="Actions" className="rounded-2xl bg-surface p-3 ring-1 ring-fg/8">
           {game.phase === "player" ? (
             <div className="grid grid-cols-5 gap-2">
               {ACTIONS.map(({ a, key }) => {
@@ -184,7 +184,7 @@ export function TableView() {
                     onClick={() => dispatch({ type: "act", action: a })}
                     className={cx(
                       "flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 font-bold transition-[transform,background] active:scale-[0.97]",
-                      a === "hit" || a === "stand" ? "bg-chalk text-felt-deep hover:bg-white" : "bg-panel-2 text-chalk ring-1 ring-white/10 hover:bg-felt-line",
+                      a === "hit" || a === "stand" ? "bg-primary text-on-primary hover:bg-primary-hover" : "bg-surface-2 text-fg ring-1 ring-fg/10 hover:bg-line",
                       !ok && "opacity-30 cursor-not-allowed active:scale-100",
                       guided === a && "guide-ring",
                       warning?.action === a && "ring-2 ring-bad",
@@ -200,11 +200,11 @@ export function TableView() {
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => dispatch({ type: "insurance", take: false })}
-                className={cx("min-h-14 rounded-xl bg-chalk font-bold text-felt-deep hover:bg-white", settings.coach === "guided" && "guide-ring")}
+                className={cx("min-h-14 rounded-xl bg-primary font-bold text-on-primary hover:bg-primary-hover", settings.coach === "guided" && "guide-ring")}
               >
                 No insurance <Kbd>N</Kbd>
               </button>
-              <button onClick={() => dispatch({ type: "insurance", take: true })} className="min-h-14 rounded-xl bg-panel-2 font-bold ring-1 ring-white/10 hover:bg-felt-line">
+              <button onClick={() => dispatch({ type: "insurance", take: true })} className="min-h-14 rounded-xl bg-surface-2 font-bold ring-1 ring-fg/10 hover:bg-line">
                 Insure for {money(game.hands[0].bet / 2)} <Kbd>I</Kbd>
               </button>
             </div>
@@ -240,24 +240,24 @@ function BetControls({ canDeal }: { canDeal: boolean }) {
             {c.v}
           </button>
         ))}
-        <button onClick={() => dispatch({ type: "setBet", bet: 0 })} className="ml-1 rounded-md px-2 py-1 text-xs text-chalk-dim hover:text-chalk">
+        <button onClick={() => dispatch({ type: "setBet", bet: 0 })} className="ml-1 rounded-md px-2 py-1 text-xs text-muted hover:text-fg">
           Clear
         </button>
       </div>
       <div className="flex items-baseline gap-2">
-        <span className="text-xs text-chalk-dim">Bet</span>
+        <span className="text-xs text-muted">Bet</span>
         <span className="font-display text-2xl tabular-nums">{money(state.bet)}</span>
-        <span className="text-xs text-chalk-dim tabular-nums">of {money(game.bankroll)}</span>
+        <span className="text-xs text-muted tabular-nums">of {money(game.bankroll)}</span>
       </div>
       {broke ? (
-        <button onClick={() => dispatch({ type: "resetBankroll" })} className="ml-auto min-h-12 rounded-xl bg-chalk px-6 font-bold text-felt-deep">
+        <button onClick={() => dispatch({ type: "resetBankroll" })} className="ml-auto min-h-12 rounded-xl bg-primary px-6 font-bold text-on-primary">
           Rebuy {money(state.settings.startingBankroll)}
         </button>
       ) : (
         <button
           onClick={() => dispatch({ type: "deal" })}
           disabled={!canDeal}
-          className="ml-auto flex min-h-12 items-center gap-2 rounded-xl bg-chalk px-7 font-bold text-felt-deep hover:bg-white disabled:opacity-40"
+          className="ml-auto flex min-h-12 items-center gap-2 rounded-xl bg-primary px-7 font-bold text-on-primary hover:bg-primary-hover disabled:opacity-40"
         >
           {game.phase === "settled" ? "Next hand" : "Deal"} <Kbd>N</Kbd>
         </button>
@@ -275,11 +275,11 @@ function CountHUD() {
   const total = Object.values(comp).reduce((a, b) => a + b, 0);
   const tensShare = total ? comp["10"] / total : 0;
   return (
-    <div className="rounded-lg bg-black/30 px-3 py-2 ring-1 ring-white/10" aria-label="Card counting training overlay">
+    <div className="rounded-lg bg-shade/30 px-3 py-2 ring-1 ring-fg/10" aria-label="Card counting training overlay">
       <div className="flex gap-3 tabular-nums">
-        <span>RC <b className="text-chalk">{shoe.runningCount >= 0 ? "+" : ""}{shoe.runningCount}</b></span>
-        <span>TC <b className={tc >= 2 ? "text-good" : tc <= -2 ? "text-bad" : "text-chalk"}>{tc >= 0 ? "+" : ""}{tc.toFixed(1)}</b></span>
-        <span className="text-chalk-dim">{decksRemaining(shoe).toFixed(1)} decks left</span>
+        <span>RC <b className="text-fg">{shoe.runningCount >= 0 ? "+" : ""}{shoe.runningCount}</b></span>
+        <span>TC <b className={tc >= 2 ? "text-good" : tc <= -2 ? "text-bad" : "text-fg"}>{tc >= 0 ? "+" : ""}{tc.toFixed(1)}</b></span>
+        <span className="text-muted">{decksRemaining(shoe).toFixed(1)} decks left</span>
       </div>
       <div className="mt-1.5 flex items-end gap-[3px]" aria-label="Remaining cards by rank">
         {Object.entries(comp).map(([rank, n]) => {
@@ -287,13 +287,13 @@ function CountHUD() {
           const rel = expected ? n / expected : 1;
           return (
             <div key={rank} className="flex flex-col items-center gap-0.5" title={`${rank}: ${n} left (${rel >= 1 ? "+" : ""}${Math.round((rel - 1) * 100)}% vs normal)`}>
-              <div className="w-3 rounded-sm bg-chalk/60" style={{ height: `${Math.max(2, Math.min(24, rel * 12))}px`, background: rel > 1.1 ? "var(--color-good)" : rel < 0.9 ? "var(--color-bad)" : undefined }} />
-              <span className="text-[9px] text-chalk-dim">{rank === "10" ? "T" : rank}</span>
+              <div className="w-3 rounded-sm bg-primary/60" style={{ height: `${Math.max(2, Math.min(24, rel * 12))}px`, background: rel > 1.1 ? "var(--color-good)" : rel < 0.9 ? "var(--color-bad)" : undefined }} />
+              <span className="text-[9px] text-muted">{rank === "10" ? "T" : rank}</span>
             </div>
           );
         })}
       </div>
-      <p className="mt-1 text-[10px] text-chalk-dim">Training aid: Hi-Lo, {Math.round(tensShare * 100)}% tens left</p>
+      <p className="mt-1 text-[10px] text-muted">Training aid: Hi-Lo, {Math.round(tensShare * 100)}% tens left</p>
     </div>
   );
 }

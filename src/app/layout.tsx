@@ -1,24 +1,40 @@
 import type { Metadata, Viewport } from "next";
-import { Bodoni_Moda, Figtree } from "next/font/google";
+import { Bodoni_Moda, Figtree, Geist, Unbounded } from "next/font/google";
 import { AppHeader } from "@/components/app-header";
 import { TableProvider } from "@/components/table-provider";
 import { authConfig } from "@/lib/auth-config";
+import { NO_FLASH_SCRIPT } from "@/theme/appearance";
 import "./globals.css";
 
-const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
-const bodoni = Bodoni_Moda({ variable: "--font-bodoni", subsets: ["latin"], style: ["normal", "italic"] });
+const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
+const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"], preload: false });
+const bodoni = Bodoni_Moda({ variable: "--font-bodoni", subsets: ["latin"], style: ["normal", "italic"], preload: false });
+const unbounded = Unbounded({ variable: "--font-unbounded", subsets: ["latin"], preload: false });
 
 export const metadata: Metadata = {
   title: "Hole Card: blackjack strategy trainer",
   description: "Play real shoes, drill any spot on demand, and get coached on why each play is right.",
 };
 
-export const viewport: Viewport = { themeColor: "#08291f" };
+export const viewport: Viewport = { themeColor: "#0e1013" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const auth = authConfig();
   return (
-    <html lang="en" className={`${figtree.variable} ${bodoni.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      // Defaults match Studio dark; the inline script swaps in the player's saved theme before paint.
+      data-theme="studio"
+      data-scheme="dark"
+      data-table="green"
+      data-back="minimal"
+      data-accent="blue"
+      suppressHydrationWarning
+      className={`${geist.variable} ${figtree.variable} ${bodoni.variable} ${unbounded.variable} h-full antialiased`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: NO_FLASH_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <TableProvider auth={auth}>
           <AppHeader />

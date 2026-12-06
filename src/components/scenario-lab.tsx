@@ -183,7 +183,7 @@ export function ScenarioLab() {
     <div className="mx-auto grid w-full max-w-[1200px] gap-6 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:p-6">
       <section aria-labelledby="lab-title">
         <h1 id="lab-title" className="font-display text-4xl">Scenario Lab</h1>
-        <p className="mt-1 max-w-[52ch] text-chalk-dim">
+        <p className="mt-1 max-w-[52ch] text-muted">
           Pick any hand and dealer card instead of waiting for it to come up. You get the right play, the reason, and the numbers. Then play it out or drill it.
         </p>
 
@@ -196,11 +196,11 @@ export function ScenarioLab() {
               onChange={(e) => setText(e.target.value)}
               placeholder="e.g. A7 v 9, 16 vs 10, 88 v A, soft 18 v 2"
               autoComplete="off"
-              className="min-w-0 flex-1 rounded-lg bg-panel px-3 py-2.5 text-chalk ring-1 ring-white/15 placeholder:text-chalk-dim/60 focus:ring-hint"
+              className="min-w-0 flex-1 rounded-lg bg-surface px-3 py-2.5 text-fg ring-1 ring-fg/15 placeholder:text-muted/60 focus:ring-accent"
               aria-invalid={!!parseError}
               aria-describedby={parseError ? "spot-err" : undefined}
             />
-            <button className="rounded-lg bg-chalk px-4 font-bold text-felt-deep">Look up</button>
+            <button className="rounded-lg bg-primary px-4 font-bold text-on-primary">Look up</button>
           </div>
           {parseError ? <p id="spot-err" className="mt-1.5 text-sm text-bad">{parseError}</p> : null}
         </form>
@@ -220,7 +220,7 @@ export function ScenarioLab() {
               ] as const
             ).map(([name, kind, values, fmt]) => (
               <fieldset key={kind}>
-                <legend className="mb-1.5 text-xs text-chalk-dim">{name}</legend>
+                <legend className="mb-1.5 text-xs text-muted">{name}</legend>
                 <div className="flex flex-wrap gap-1.5">
                   {values.map((v) => {
                     const on = selectedType?.kind === kind && selectedType.v === v;
@@ -231,7 +231,7 @@ export function ScenarioLab() {
                         aria-pressed={on}
                         className={cx(
                           "min-w-11 rounded-md px-2 py-1.5 text-sm font-semibold tabular-nums ring-1",
-                          on ? "bg-chalk text-felt-deep ring-chalk" : "ring-white/12 hover:ring-white/40",
+                          on ? "bg-primary text-on-primary ring-primary" : "ring-fg/12 hover:ring-fg/40",
                         )}
                       >
                         {fmt(v)}
@@ -244,13 +244,13 @@ export function ScenarioLab() {
           </div>
         ) : (
           <div className="mt-3">
-            <div className="flex min-h-12 flex-wrap items-center gap-1.5 rounded-lg bg-panel p-2 ring-1 ring-white/10">
+            <div className="flex min-h-12 flex-wrap items-center gap-1.5 rounded-lg bg-surface p-2 ring-1 ring-fg/10">
               {cards.map((c, i) => (
-                <button key={i} onClick={() => cards.length > 2 && setCards(cards.filter((_, j) => j !== i))} className="rounded-md bg-stock px-2.5 py-1 font-display font-bold text-ink" title={cards.length > 2 ? "Remove" : undefined}>
+                <button key={i} onClick={() => cards.length > 2 && setCards(cards.filter((_, j) => j !== i))} className="rounded-md bg-card-face px-2.5 py-1 font-card font-bold text-card-ink" title={cards.length > 2 ? "Remove" : undefined}>
                   {c}
                 </button>
               ))}
-              <span className="ml-auto text-sm tabular-nums text-chalk-dim">
+              <span className="ml-auto text-sm tabular-nums text-muted">
                 {t.soft && t.total < 21 ? "Soft" : "Hard"} {t.total}
               </span>
             </div>
@@ -262,7 +262,7 @@ export function ScenarioLab() {
                     key={r}
                     disabled={next > 21 || cards.length >= 6}
                     onClick={() => setCards([...cards, r])}
-                    className="rounded-md py-2 font-display font-bold ring-1 ring-white/12 hover:ring-white/40 disabled:opacity-25"
+                    className="rounded-md py-2 font-card font-bold ring-1 ring-fg/12 hover:ring-fg/40 disabled:opacity-25"
                     aria-label={`Add ${r}`}
                   >
                     {r}
@@ -271,8 +271,8 @@ export function ScenarioLab() {
               })}
             </div>
             <div className="mt-2 flex gap-2 text-sm">
-              <button onClick={() => setCards(cards.slice(0, Math.max(2, cards.length - 1)))} className="rounded-md px-3 py-1 ring-1 ring-white/15 hover:bg-white/5">Remove last</button>
-              <span className="self-center text-chalk-dim">Tap a rank to add it. Tap a chosen card to remove it.</span>
+              <button onClick={() => setCards(cards.slice(0, Math.max(2, cards.length - 1)))} className="rounded-md px-3 py-1 ring-1 ring-fg/15 hover:bg-fg/5">Remove last</button>
+              <span className="self-center text-muted">Tap a rank to add it. Tap a chosen card to remove it.</span>
             </div>
             {cards.length < 2 ? <p className="mt-1 text-sm text-bad">Add at least two cards.</p> : null}
           </div>
@@ -286,29 +286,29 @@ export function ScenarioLab() {
               role="radio"
               aria-checked={up === u}
               onClick={() => setUp(u)}
-              className={cx("rounded-md py-2.5 font-display text-lg font-bold ring-1", up === u ? "bg-chalk text-felt-deep ring-chalk" : "ring-white/12 hover:ring-white/40")}
+              className={cx("rounded-md py-2.5 font-card text-lg font-bold ring-1", up === u ? "bg-primary text-on-primary ring-primary" : "ring-fg/12 hover:ring-fg/40")}
             >
               {u}
             </button>
           ))}
         </div>
 
-        <div className="mt-4 rounded-lg bg-panel px-3 ring-1 ring-white/8">
+        <div className="mt-4 rounded-lg bg-surface px-3 ring-1 ring-fg/8">
           <Toggle label="This hand came from a split" hint="Affects doubling (DAS) and surrender." checked={afterSplit} onChange={setAfterSplit} />
         </div>
-        <p className="mt-3 text-xs text-chalk-dim">
-          Answers use your table rules: <b className="text-chalk">{rulesLabel(rules)}</b>. Change them in Table settings and the answer updates.
+        <p className="mt-3 text-xs text-muted">
+          Answers use your table rules: <b className="text-fg">{rulesLabel(rules)}</b>. Change them in Table settings and the answer updates.
         </p>
       </section>
 
-      <section aria-labelledby="answer" aria-live="polite" className="rounded-2xl bg-panel p-5 ring-1 ring-white/8 lg:sticky lg:top-20 lg:self-start">
+      <section aria-labelledby="answer" aria-live="polite" className="rounded-2xl bg-surface p-5 ring-1 ring-fg/8 lg:sticky lg:top-20 lg:self-start">
         <div className="felt flex items-end justify-center gap-8 rounded-2xl px-4 py-5">
           <div className="flex flex-col items-center gap-1.5">
-            <span className="text-xs text-chalk-dim">Dealer</span>
+            <span className="text-xs text-muted">Dealer</span>
             <PlayingCard key={`u${up}`} card={{ rank: up, suit: "S", id: -1 }} />
           </div>
           <div className="flex flex-col items-center gap-1.5">
-            <span className="text-xs text-chalk-dim">You</span>
+            <span className="text-xs text-muted">You</span>
             <div className="flex">
               {cards.map((c, i) => (
                 <div key={`${i}${c}`} style={{ marginLeft: i ? "calc(var(--card-w) * -0.55)" : 0 }}>
@@ -321,9 +321,9 @@ export function ScenarioLab() {
 
         {cards.length >= 2 ? (
           <>
-            <p id="answer" className="mt-5 text-sm text-chalk-dim">{advice.label}</p>
+            <p id="answer" className="mt-5 text-sm text-muted">{advice.label}</p>
             <p className="font-display text-5xl text-good">{ACTION_NAMES[advice.action]}</p>
-            <p className="mt-1 text-sm text-chalk-dim">
+            <p className="mt-1 text-sm text-muted">
               Chart says: {CODE_TEXT[advice.code]}.{advice.fallback ? ` ${advice.fallback}` : ""}
             </p>
             <p className="mt-3 max-w-[60ch] leading-relaxed">{advice.why}</p>
@@ -334,27 +334,27 @@ export function ScenarioLab() {
             </div>
 
             {devAny ? (
-              <div className="mt-5 rounded-lg bg-black/20 p-3 ring-1 ring-white/8">
+              <div className="mt-5 rounded-lg bg-shade/20 p-3 ring-1 ring-fg/8">
                 <label htmlFor="tc" className="flex items-baseline justify-between text-sm font-semibold">
                   <span>If you count cards: true count</span>
                   <span className="tabular-nums">{tc >= 0 ? "+" : ""}{tc}</span>
                 </label>
-                <input id="tc" type="range" min={-5} max={8} value={tc} onChange={(e) => setTc(Number(e.target.value))} className="mt-2 w-full accent-[var(--color-hint)]" />
-                {dev ? <p className={cx("mt-1 text-sm leading-relaxed", dev.active ? "text-hint" : "text-chalk-dim")}>{dev.text}</p> : null}
+                <input id="tc" type="range" min={-5} max={8} value={tc} onChange={(e) => setTc(Number(e.target.value))} className="mt-2 w-full accent-[var(--color-accent)]" />
+                {dev ? <p className={cx("mt-1 text-sm leading-relaxed", dev.active ? "text-accent" : "text-muted")}>{dev.text}</p> : null}
               </div>
             ) : null}
 
             <div className="mt-5">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold">Simulate it</h3>
-                <button onClick={runSim} disabled={simming || !two} className="rounded-md px-3 py-1.5 text-sm font-semibold ring-1 ring-white/20 hover:bg-white/5 disabled:opacity-40">
+                <button onClick={runSim} disabled={simming || !two} className="rounded-md px-3 py-1.5 text-sm font-semibold ring-1 ring-fg/20 hover:bg-fg/5 disabled:opacity-40">
                   {simming ? "Dealing 6,000 rounds per play…" : sim ? "Run again" : "Deal 6,000 rounds per play"}
                 </button>
               </div>
-              {!two ? <p className="mt-1 text-xs text-chalk-dim">Simulation works on two-card starting hands.</p> : null}
+              {!two ? <p className="mt-1 text-xs text-muted">Simulation works on two-card starting hands.</p> : null}
               {sim ? (
                 <table className="mt-2 w-full text-sm tabular-nums">
-                  <thead className="text-xs text-chalk-dim">
+                  <thead className="text-xs text-muted">
                     <tr>
                       <th className="py-1 text-left font-normal">Play</th>
                       <th className="text-right font-normal">Win</th>
@@ -368,7 +368,7 @@ export function ScenarioLab() {
                       <tr key={r.action} className={cx(r.action === advice.action && "text-good")}>
                         <td className="py-1 font-semibold">{ACTION_NAMES[r.action]}</td>
                         {r.action === "surrender" ? (
-                          <td colSpan={3} className="text-right text-chalk-dim">Always lose half the bet</td>
+                          <td colSpan={3} className="text-right text-muted">Always lose half the bet</td>
                         ) : (
                           <>
                             <td className="text-right">{(r.win * 100).toFixed(1)}%</td>
@@ -380,7 +380,7 @@ export function ScenarioLab() {
                       </tr>
                     ))}
                   </tbody>
-                  <caption className="caption-bottom pt-1.5 text-left text-[11px] text-chalk-dim">
+                  <caption className="caption-bottom pt-1.5 text-left text-[11px] text-muted">
                     Real dealt rounds from an 8-deck shoe, best play after the first decision, dealer blackjacks excluded. Sampling noise is about ±0.03.
                   </caption>
                 </table>
@@ -388,25 +388,25 @@ export function ScenarioLab() {
             </div>
 
             <div className="mt-6 flex flex-wrap gap-2">
-              <button onClick={playOut} disabled={!two || !between} className="rounded-lg bg-chalk px-4 py-2.5 font-bold text-felt-deep hover:bg-white disabled:opacity-40" title={!between ? "Finish the current hand first" : undefined}>
+              <button onClick={playOut} disabled={!two || !between} className="rounded-lg bg-primary px-4 py-2.5 font-bold text-on-primary hover:bg-primary-hover disabled:opacity-40" title={!between ? "Finish the current hand first" : undefined}>
                 Play this hand at the table
               </button>
               {spotNow ? (
                 <>
-                  <button onClick={() => drill([spotNow], `Drill: ${advice.label}`)} className="rounded-lg px-4 py-2.5 font-semibold ring-1 ring-white/20 hover:bg-white/5">
+                  <button onClick={() => drill([spotNow], `Drill: ${advice.label}`)} className="rounded-lg px-4 py-2.5 font-semibold ring-1 ring-fg/20 hover:bg-fg/5">
                     Drill this spot
                   </button>
                   <button
                     onClick={() => drill(UPCARDS.map((u) => ({ ...spotNow, up: u })), `Drill: ${advice.label.replace(/ vs .*/, "")} vs every upcard`)}
-                    className="rounded-lg px-4 py-2.5 font-semibold ring-1 ring-white/20 hover:bg-white/5"
+                    className="rounded-lg px-4 py-2.5 font-semibold ring-1 ring-fg/20 hover:bg-fg/5"
                   >
                     Drill vs every upcard
                   </button>
                 </>
               ) : null}
             </div>
-            <p className="mt-3 text-xs text-chalk-dim">
-              Want the whole picture? <Link href="/chart" className="underline underline-offset-2 hover:text-chalk">Open the strategy chart</Link>.
+            <p className="mt-3 text-xs text-muted">
+              Want the whole picture? <Link href="/chart" className="underline underline-offset-2 hover:text-fg">Open the strategy chart</Link>.
             </p>
           </>
         ) : null}

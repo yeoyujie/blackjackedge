@@ -10,16 +10,16 @@ import { ACTION_NAMES, cx, money, signedMoney, Toggle } from "./ui";
 
 function Tile({ label, value, note, tone }: { label: string; value: string; note?: string; tone?: "good" | "bad" }) {
   return (
-    <div className="rounded-xl bg-panel p-4 ring-1 ring-white/8">
-      <p className="text-xs text-chalk-dim">{label}</p>
+    <div className="rounded-xl bg-surface p-4 ring-1 ring-fg/8">
+      <p className="text-xs text-muted">{label}</p>
       <p className={cx("font-display text-3xl tabular-nums", tone === "good" && "text-good", tone === "bad" && "text-bad")}>{value}</p>
-      {note ? <p className="mt-0.5 text-xs text-chalk-dim">{note}</p> : null}
+      {note ? <p className="mt-0.5 text-xs text-muted">{note}</p> : null}
     </div>
   );
 }
 
 function Sparkline({ points }: { points: number[] }) {
-  if (points.length < 2) return <p className="text-sm text-chalk-dim">Play a few hands to see your bankroll line.</p>;
+  if (points.length < 2) return <p className="text-sm text-muted">Play a few hands to see your bankroll line.</p>;
   const w = 600, h = 120;
   const min = Math.min(...points), max = Math.max(...points);
   const span = max - min || 1;
@@ -29,8 +29,8 @@ function Sparkline({ points }: { points: number[] }) {
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="h-32 w-full" role="img" aria-label={`Bankroll from ${money(points[0])} to ${money(points[points.length - 1])} over ${points.length} hands`}>
       <path d={d} fill="none" stroke={up ? "var(--color-good)" : "var(--color-bad)"} strokeWidth="2" vectorEffect="non-scaling-stroke" />
-      <text x="4" y="12" fontSize="11" fill="var(--color-chalk-dim)">{money(max)}</text>
-      <text x="4" y={h - 4} fontSize="11" fill="var(--color-chalk-dim)">{money(min)}</text>
+      <text x="4" y="12" fontSize="11" fill="var(--color-muted)">{money(max)}</text>
+      <text x="4" y={h - 4} fontSize="11" fill="var(--color-muted)">{money(min)}</text>
     </svg>
   );
 }
@@ -53,12 +53,12 @@ export function StatsView() {
     return (
       <div className="mx-auto w-full max-w-[1100px] p-6">
         <h1 className="font-display text-4xl">Your stats</h1>
-        <p className="mt-2 max-w-[55ch] text-chalk-dim">
+        <p className="mt-2 max-w-[55ch] text-muted">
           Nothing recorded yet. Every decision you make at the table or in a drill gets graded against basic strategy and shows up here: accuracy by hand type, your costliest leaks, and how you play after a loss.
         </p>
         <div className="mt-5 flex gap-2">
-          <Link href="/" className="rounded-lg bg-chalk px-4 py-2.5 font-bold text-felt-deep">Play a hand</Link>
-          <Link href="/lab" className="rounded-lg px-4 py-2.5 font-semibold ring-1 ring-white/20">Open the Scenario Lab</Link>
+          <Link href="/" className="rounded-lg bg-primary px-4 py-2.5 font-bold text-on-primary">Play a hand</Link>
+          <Link href="/lab" className="rounded-lg px-4 py-2.5 font-semibold ring-1 ring-fg/20">Open the Scenario Lab</Link>
         </div>
       </div>
     );
@@ -71,9 +71,9 @@ export function StatsView() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-4xl">Your stats</h1>
-          <p className="text-chalk-dim">Graded against basic strategy for the rules in play at the time.</p>
+          <p className="text-muted">Graded against basic strategy for the rules in play at the time.</p>
         </div>
-        <div className="w-64 rounded-lg bg-panel px-3 ring-1 ring-white/8">
+        <div className="w-64 rounded-lg bg-surface px-3 ring-1 ring-fg/8">
           <Toggle label="Include drills" checked={withDrills} onChange={setWithDrills} />
         </div>
       </div>
@@ -86,11 +86,11 @@ export function StatsView() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-        <section className="rounded-xl bg-panel p-4 ring-1 ring-white/8">
+        <section className="rounded-xl bg-surface p-4 ring-1 ring-fg/8">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-2xl">Costliest leaks</h2>
             {leakSpots.length ? (
-              <button onClick={() => drill(leakSpots, "Drill: my leaks")} className="rounded-md bg-chalk px-3 py-1.5 text-sm font-bold text-felt-deep">
+              <button onClick={() => drill(leakSpots, "Drill: my leaks")} className="rounded-md bg-primary px-3 py-1.5 text-sm font-bold text-on-primary">
                 Drill my top {leakSpots.length}
               </button>
             ) : null}
@@ -99,7 +99,7 @@ export function StatsView() {
             <p className="mt-2 text-sm text-good">No leaks: every decision so far matched the book.</p>
           ) : (
             <table className="mt-3 w-full text-sm">
-              <thead className="text-xs text-chalk-dim">
+              <thead className="text-xs text-muted">
                 <tr>
                   <th className="py-1 text-left font-normal">Spot</th>
                   <th className="text-left font-normal">You usually</th>
@@ -113,7 +113,7 @@ export function StatsView() {
                 {s.leaks.slice(0, 10).map((l) => {
                   const spot = parseLabel(l.label);
                   return (
-                    <tr key={l.label} className="border-t border-white/5">
+                    <tr key={l.label} className="border-t border-fg/5">
                       <td className="py-2 font-semibold">
                         <Link href={`/lab?cards=${l.sample.cards.join(",")}&up=${l.sample.up}`} className="underline-offset-2 hover:underline">{l.label}</Link>
                       </td>
@@ -123,7 +123,7 @@ export function StatsView() {
                       <td className="text-right tabular-nums">{l.evLoss.toFixed(2)}</td>
                       <td className="text-right">
                         {spot ? (
-                          <button onClick={() => drill([spot], `Drill: ${spotLabel(spot)}`)} className="text-xs font-semibold text-hint underline underline-offset-2">
+                          <button onClick={() => drill([spot], `Drill: ${spotLabel(spot)}`)} className="text-xs font-semibold text-accent underline underline-offset-2">
                             Drill
                           </button>
                         ) : null}
@@ -136,39 +136,39 @@ export function StatsView() {
           )}
         </section>
 
-        <section className="rounded-xl bg-panel p-4 ring-1 ring-white/8">
+        <section className="rounded-xl bg-surface p-4 ring-1 ring-fg/8">
           <h2 className="font-display text-2xl">By hand type</h2>
           <ul className="mt-3 space-y-3">
             {s.bySpot.map((b) => (
               <li key={b.spot}>
                 <div className="flex justify-between text-sm">
                   <span className="font-semibold">{b.name}</span>
-                  <span className="tabular-nums text-chalk-dim">
+                  <span className="tabular-nums text-muted">
                     {(b.accuracy * 100).toFixed(0)}% of {b.total}{b.evLoss > 0.005 ? `, −${b.evLoss.toFixed(2)} bets` : ""}
                   </span>
                 </div>
-                <div className="mt-1 h-2 rounded-full bg-white/8" aria-hidden>
-                  <div className={cx("h-2 rounded-full", b.accuracy >= 0.95 ? "bg-good" : b.accuracy >= 0.85 ? "bg-chalk" : "bg-bad")} style={{ width: `${b.accuracy * 100}%` }} />
+                <div className="mt-1 h-2 rounded-full bg-fg/8" aria-hidden>
+                  <div className={cx("h-2 rounded-full", b.accuracy >= 0.95 ? "bg-good" : b.accuracy >= 0.85 ? "bg-primary" : "bg-bad")} style={{ width: `${b.accuracy * 100}%` }} />
                 </div>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="rounded-xl bg-panel p-4 ring-1 ring-white/8">
+        <section className="rounded-xl bg-surface p-4 ring-1 ring-fg/8">
           <h2 className="font-display text-2xl">Tilt check</h2>
           {tiltGap === null ? (
-            <p className="mt-2 text-sm text-chalk-dim">Needs a few more hands after both wins and losses.</p>
+            <p className="mt-2 text-sm text-muted">Needs a few more hands after both wins and losses.</p>
           ) : (
             <>
               <div className="mt-3 grid grid-cols-2 gap-3 text-center">
                 <div>
                   <p className="font-display text-3xl tabular-nums">{(s.tilt.afterWin! * 100).toFixed(0)}%</p>
-                  <p className="text-xs text-chalk-dim">accuracy after a win or push ({s.tilt.afterWinN})</p>
+                  <p className="text-xs text-muted">accuracy after a win or push ({s.tilt.afterWinN})</p>
                 </div>
                 <div>
                   <p className={cx("font-display text-3xl tabular-nums", tiltGap > 0.05 && "text-bad")}>{(s.tilt.afterLoss! * 100).toFixed(0)}%</p>
-                  <p className="text-xs text-chalk-dim">accuracy after a loss ({s.tilt.afterLossN})</p>
+                  <p className="text-xs text-muted">accuracy after a loss ({s.tilt.afterLossN})</p>
                 </div>
               </div>
               <p className="mt-3 text-sm leading-relaxed">
@@ -180,27 +180,27 @@ export function StatsView() {
           )}
         </section>
 
-        <section className="rounded-xl bg-panel p-4 ring-1 ring-white/8">
+        <section className="rounded-xl bg-surface p-4 ring-1 ring-fg/8">
           <h2 className="font-display text-2xl">Bankroll</h2>
           <Sparkline points={s.bankrollCurve.slice(-300)} />
-          <p className="text-xs text-chalk-dim">Table hands only. Short-run results are mostly variance; judge yourself on accuracy and EV given up.</p>
+          <p className="text-xs text-muted">Table hands only. Short-run results are mostly variance; judge yourself on accuracy and EV given up.</p>
         </section>
       </div>
 
       {mistakes.length ? (
-        <section className="mt-6 rounded-xl bg-panel p-4 ring-1 ring-white/8">
+        <section className="mt-6 rounded-xl bg-surface p-4 ring-1 ring-fg/8">
           <h2 className="font-display text-2xl">Recent mistakes</h2>
-          <ol className="mt-2 divide-y divide-white/5">
+          <ol className="mt-2 divide-y divide-fg/5">
             {mistakes.map((m) => (
               <li key={m.id} className="py-2.5 text-sm">
                 <div className="flex flex-wrap items-baseline gap-x-3">
                   <Link href={`/lab?cards=${m.cards.join(",")}&up=${m.up}`} className="font-semibold hover:underline">{m.label}</Link>
-                  <span className="text-chalk-dim">
+                  <span className="text-muted">
                     {m.cards.join(" ")} vs {m.up}. You <span className="text-bad">{ACTION_NAMES[m.chosen]?.toLowerCase()}</span>, book <span className="text-good">{ACTION_NAMES[m.recommended]?.toLowerCase()}</span>
                   </span>
-                  <span className="ml-auto text-xs tabular-nums text-chalk-dim">−{m.evLoss.toFixed(3)}{m.drill ? ", drill" : ""}</span>
+                  <span className="ml-auto text-xs tabular-nums text-muted">−{m.evLoss.toFixed(3)}{m.drill ? ", drill" : ""}</span>
                 </div>
-                <p className="mt-0.5 text-chalk-dim leading-relaxed">{m.why}</p>
+                <p className="mt-0.5 text-muted leading-relaxed">{m.why}</p>
               </li>
             ))}
           </ol>
@@ -211,9 +211,9 @@ export function StatsView() {
         <h2 className="font-display text-2xl">Practice sets</h2>
         <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {DRILL_SETS.map((d) => (
-            <button key={d.id} onClick={() => drill(d.spots(), d.name)} className="rounded-xl bg-panel p-4 text-left ring-1 ring-white/8 hover:ring-white/30">
+            <button key={d.id} onClick={() => drill(d.spots(), d.name)} className="rounded-xl bg-surface p-4 text-left ring-1 ring-fg/8 hover:ring-fg/30">
               <span className="block font-semibold">{d.name}</span>
-              <span className="block text-sm text-chalk-dim">{d.blurb}</span>
+              <span className="block text-sm text-muted">{d.blurb}</span>
             </button>
           ))}
         </div>
