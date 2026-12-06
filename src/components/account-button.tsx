@@ -32,6 +32,9 @@ export function AccountButton() {
     setUser(null);
   };
 
+  // Without sign-in configured everyone plays as a guest, so there's nothing to offer here.
+  if (!auth.enabled) return null;
+
   return (
     <div className="relative" ref={ref}>
       <button
@@ -57,7 +60,7 @@ export function AccountButton() {
                 Sign out
               </button>
             </>
-          ) : auth.enabled ? (
+          ) : (
             <>
               <p className="text-sm text-muted mb-3">Sign in to sync your accuracy, leaks and history across devices.</p>
               <div className="grid gap-2">
@@ -67,13 +70,6 @@ export function AccountButton() {
                   </button>
                 ))}
               </div>
-            </>
-          ) : (
-            <>
-              <p className="text-sm font-semibold">You’re playing as a guest</p>
-              <p className="mt-1 text-xs text-muted leading-relaxed">
-                Your stats are saved on this device. Social sign-in (Google, GitHub, Discord, Apple) turns on once the server has a database and OAuth keys. See <code>.env.example</code>.
-              </p>
             </>
           )}
         </div>
