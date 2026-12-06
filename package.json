@@ -12,6 +12,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "better-auth": "^1.7.29",
     "next": "16.5.0",
     "pg": "^8.23.1",

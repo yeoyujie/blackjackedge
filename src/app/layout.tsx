@@ -1,3 +1,5 @@
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, Figtree, Geist, Unbounded } from "next/font/google";
 import { AppHeader } from "@/components/app-header";
@@ -42,6 +44,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <AppHeader />
           <main className="flex-1 flex flex-col">{children}</main>
         </TableProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
