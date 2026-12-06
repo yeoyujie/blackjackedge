@@ -27,6 +27,8 @@ const WHY_DISABLED: Record<PlayerAction, string> = {
   surrender: "Surrender is only allowed as your first decision, and only if the table offers it.",
 };
 
+const CONTROLS = "a, button, summary, [role=button], [role=radio], [role=switch], [role=menuitem]";
+
 const CHIPS = [
   { v: 1, c: "#f4f1e6", t: "#1c1a17" },
   { v: 5, c: "#c0392b", t: "#fff" },
@@ -51,6 +53,8 @@ export function TableView() {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.target instanceof Element && e.target.closest("input, textarea, select, dialog[open]")) return;
       const k = e.key.toLowerCase();
+      // Enter and Space belong to a focused control (Settings, a chip, "Change my play"), not the table.
+      if ((k === "enter" || k === " ") && e.target instanceof Element && e.target.closest(CONTROLS)) return;
       if (warning) {
         if (k === "escape") return void dispatch({ type: "dismissWarning" });
         if (k === "enter") return e.preventDefault(), void dispatch({ type: "act", action: warning.action, force: true });
