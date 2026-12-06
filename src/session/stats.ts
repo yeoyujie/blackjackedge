@@ -146,5 +146,12 @@ export function mergeSessions(a: SessionData, b: SessionData): SessionData {
     decisions: [...ds.values()].sort((x, y) => x.ts - y.ts).slice(-5000),
     rounds: [...rs.values()].sort((x, y) => x.ts - y.ts).slice(-5000),
     updatedAt: Math.max(a.updatedAt, b.updatedAt),
+    appearance: newer(a.appearance, b.appearance),
   };
+}
+
+function newer<T extends { updatedAt: number }>(a?: T, b?: T): T | undefined {
+  if (!a) return b;
+  if (!b) return a;
+  return b.updatedAt > a.updatedAt ? b : a;
 }

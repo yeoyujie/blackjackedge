@@ -5,6 +5,7 @@ import type { AuthConfig } from "@/lib/auth-config";
 import { mergeSessions } from "@/session/stats";
 import { DEFAULT_SETTINGS, initTable, tableReducer, type Settings, type TableAction, type TableState } from "@/session/table-store";
 import { EMPTY_SESSION, type SessionData } from "@/session/types";
+import { applyAppearance, DEFAULT_APPEARANCE, parseAppearance } from "@/theme/appearance";
 
 interface Ctx {
   state: TableState;
@@ -35,11 +36,27 @@ export function TableProvider({ children, auth }: { children: ReactNode; auth: A
 
   useEffect(() => {
     const stored = read<Partial<Settings>>(KEY.settings, {});
-    const settings: Settings = { ...DEFAULT_SETTINGS, ...stored, rules: { ...DEFAULT_SETTINGS.rules, ...stored.rules } };
+    const settings: Settings = {
+      ...DEFAULT_SETTINGS,
+      ...stored,
+      rules: { ...DEFAULT_SETTINGS.rules, ...stored.rules },
+      appearance: parseAppearance(stored.appearance) ?? DEFAULT_APPEARANCE,
+    };
     const session = read<SessionData>(KEY.session, EMPTY_SESSION);
     const bankroll = read<number>(KEY.bankroll, settings.startingBankroll);
     dispatch({ type: "hydrate", settings, session, bankroll: bankroll > 0 ? bankroll : settings.startingBankroll, seed: Math.floor(Math.random() * 2 ** 31) });
   }, []);
+
+  // Apply the theme to <html>, and follow the OS light/dark setting while it's on "system".
+  const appearance = state.settings.appearance;
+  useEffect(() => {
+    if (!ready) return;
+    const mq = matchMedia("(prefers-color-scheme: light)");
+    const apply = () => applyAppearance(document.documentElement, appearance, mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, [ready, appearance]);
 
   // Persist (debounced) — only between hands for the bankroll so a reload can't dodge a loss mid-hand.
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -84,10 +101,10 @@ function CloudSync() {
   }, []);
 
   const merged = useRef(false);
-  const latest = useRef(state.session);
+  const latest = useRef<SessionData>(state.session);
   useEffect(() => {
-    latest.current = state.session;
-  }, [state.session]);
+    latest.current = { ...state.session, appearance: state.settings.appearance };
+  }, [state.session, state.settings.appearance]);
 
   useEffect(() => {
     if (!userId || merged.current) return;
@@ -96,7 +113,10 @@ function CloudSync() {
     fetch("/api/stats", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(latest.current) })
       .then((r) => (r.ok ? (r.json() as Promise<SessionData>) : Promise.reject(r.status)))
       .then((server) => {
-        dispatch({ type: "replaceSession", session: mergeSessions(latest.current, server) });
+        const both = mergeSessions(latest.current, server);
+        dispatch({ type: "replaceSession", session: both });
+        const remote = parseAppearance(both.appearance);
+        if (remote && remote.updatedAt > (latest.current.appearance?.updatedAt ?? 0)) dispatch({ type: "settings", patch: { appearance: remote } });
         setSyncStatus("synced");
       })
       .catch(() => setSyncStatus("error"));
@@ -111,7 +131,7 @@ function CloudSync() {
         .catch(() => setSyncStatus("error"));
     }, 4000);
     return () => clearTimeout(t);
-  }, [userId, state.session.updatedAt, setSyncStatus]);
+  }, [userId, state.session.updatedAt, state.settings.appearance.updatedAt, setSyncStatus]);
 
   return null;
 }

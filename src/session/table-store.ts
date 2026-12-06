@@ -8,6 +8,7 @@ import { DEFAULT_RULES, rulesLabel, type Rules } from "@/engine/rules";
 import { trueCount } from "@/engine/shoe";
 import { bestPlay, type Advice, type Situation } from "@/strategy/advisor";
 import { evForActions, evLoss, type ActionEVs } from "@/strategy/ev";
+import { DEFAULT_APPEARANCE, type Appearance } from "@/theme/appearance";
 import { nextRig, type DrillConfig, type Spot } from "./drills";
 import { EMPTY_SESSION, type CoachMode, type DecisionRecord, type SessionData } from "./types";
 
@@ -20,6 +21,7 @@ export interface Settings {
   showCount: boolean;
   dealSpeed: DealSpeed;
   startingBankroll: number;
+  appearance: Appearance;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -29,6 +31,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showCount: false,
   dealSpeed: "normal",
   startingBankroll: 1000,
+  appearance: DEFAULT_APPEARANCE,
 };
 
 export interface Feedback {

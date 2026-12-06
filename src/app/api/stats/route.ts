@@ -3,6 +3,7 @@ import { getAuth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { mergeSessions } from "@/session/stats";
 import { EMPTY_SESSION, type SessionData } from "@/session/types";
+import { parseAppearance } from "@/theme/appearance";
 
 let tableReady: Promise<unknown> | null = null;
 const ensureTable = () =>
@@ -40,7 +41,8 @@ export async function PUT(req: Request) {
   if (!id) return Response.json({ error: "Sign in to sync stats." }, { status: 401 });
   const body: unknown = await req.json().catch(() => null);
   if (!isSession(body)) return Response.json({ error: "Expected { decisions, rounds, updatedAt }." }, { status: 400 });
-  const merged = mergeSessions(await load(id), body);
+  const incoming: SessionData = { ...body, appearance: parseAppearance(body.appearance) ?? undefined };
+  const merged = mergeSessions(await load(id), incoming);
   await db().query(
     `INSERT INTO player_stats (user_id, data, updated_at) VALUES ($1, $2, now())
      ON CONFLICT (user_id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`,

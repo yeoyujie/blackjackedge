@@ -1,3 +1,4 @@
+import type { Appearance } from "@/theme/appearance";
 import type { Rank } from "@/engine/cards";
 import type { PlayerAction } from "@/engine/game";
 import type { SpotType } from "@/strategy/advisor";
@@ -43,6 +44,8 @@ export interface SessionData {
   decisions: DecisionRecord[];
   rounds: RoundRecord[];
   updatedAt: number;
+  /** Synced alongside stats for signed-in players; the newer choice wins. */
+  appearance?: Appearance;
 }
 
 export const EMPTY_SESSION: SessionData = { decisions: [], rounds: [], updatedAt: 0 };
