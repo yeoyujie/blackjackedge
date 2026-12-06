@@ -47,7 +47,8 @@ export interface Feedback {
   key: number;
   correct: boolean;
   chosen: PlayerAction | "insurance" | "no-insurance";
-  advice: Pick<Advice, "action" | "label" | "why" | "fallback">;
+  recommended: PlayerAction | "insurance" | "no-insurance";
+  advice: Pick<Advice, "label" | "why" | "fallback">;
   evLoss: number;
 }
 
@@ -188,6 +189,25 @@ function afterGame(prev: TableState, next: TableState): TableState {
   return next;
 }
 
+/** Adds a graded decision to the round and the session. */
+function record(
+  s: TableState,
+  d: Omit<DecisionRecord, "id" | "ts" | "roundId" | "trueCount" | "drill">,
+): Pick<TableState, "session" | "roundDecisions"> {
+  const rec: DecisionRecord = {
+    ...d,
+    id: `${s.roundKey}-${s.roundDecisions.length}-${Math.random().toString(36).slice(2, 7)}`,
+    ts: Date.now(),
+    roundId: s.roundKey,
+    trueCount: Math.round(trueCount(s.game.shoe) * 10) / 10,
+    drill: !!s.drill,
+  };
+  return {
+    roundDecisions: [...s.roundDecisions, rec],
+    session: { ...s.session, decisions: [...s.session.decisions, rec].slice(-5000), updatedAt: Date.now() },
+  };
+}
+
 function act(s: TableState, action: PlayerAction, force = false): TableState {
   const situ = currentSituation(s.game);
   if (!situ) return s;
@@ -199,14 +219,9 @@ function act(s: TableState, action: PlayerAction, force = false): TableState {
   const key = decisionKey(s);
   const alreadyGraded = s.graded.includes(key);
 
-  let session = s.session;
-  let roundDecisions = s.roundDecisions;
-  let graded = s.graded;
+  let { session, roundDecisions, graded } = s;
   if (!alreadyGraded) {
-    const rec: DecisionRecord = {
-      id: `${s.roundKey}-${s.roundDecisions.length}-${Math.random().toString(36).slice(2, 7)}`,
-      ts: Date.now(),
-      roundId: s.roundKey,
+    ({ session, roundDecisions } = record(s, {
       label: advice.label,
       spot: advice.spot,
       cards: situ.cards as Rank[],
@@ -216,11 +231,7 @@ function act(s: TableState, action: PlayerAction, force = false): TableState {
       correct,
       evLoss: evLoss(evs, action, advice.action),
       why: advice.why,
-      trueCount: Math.round(trueCount(s.game.shoe) * 10) / 10,
-      drill: !!s.drill,
-    };
-    roundDecisions = [...roundDecisions, rec];
-    session = { ...session, decisions: [...session.decisions, rec].slice(-5000), updatedAt: Date.now() };
+    }));
     graded = [...graded, key];
   }
 
@@ -234,7 +245,8 @@ function act(s: TableState, action: PlayerAction, force = false): TableState {
     key: ++feedbackKey,
     correct,
     chosen: action,
-    advice: { action: advice.action, label: advice.label, why: advice.why, fallback: advice.fallback },
+    recommended: advice.action,
+    advice: { label: advice.label, why: advice.why, fallback: advice.fallback },
     evLoss: evLoss(evs, action, advice.action),
   };
   return afterGame(s, { ...s, game, session, roundDecisions, graded, warning: null, feedback, hintVisible: false });
@@ -258,20 +270,33 @@ export function tableReducer(s: TableState, a: TableAction): TableState {
       return act(s, a.action, a.force);
     case "insurance": {
       if (s.game.phase !== "insurance") return s;
+      const game = gameReducer(s.game, { type: "insurance", take: a.take });
+      // The game refuses an insurance bet the bankroll can't cover.
+      if (game === s.game) return s;
       // Basic strategy never takes insurance (counters take it at TC ≥ +3).
       const feedback: Feedback = {
         key: ++feedbackKey,
         correct: !a.take,
         chosen: a.take ? "insurance" : "no-insurance",
+        recommended: "no-insurance",
         advice: {
-          action: "stand",
           label: "Insurance",
           why: "Insurance pays 2:1 but only 4 of 13 ranks are tens, so it costs about 7.7% for a basic-strategy player.",
         },
         evLoss: a.take ? 0.04 : 0,
       };
-      const game = gameReducer(s.game, { type: "insurance", take: a.take });
-      return afterGame(s, { ...s, game, feedback });
+      const decision = record(s, {
+        label: feedback.advice.label,
+        spot: "insurance",
+        cards: s.game.hands[0].cards.map((c) => c.rank),
+        up: s.game.dealer[0].rank,
+        chosen: feedback.chosen,
+        recommended: feedback.recommended,
+        correct: feedback.correct,
+        evLoss: feedback.evLoss,
+        why: feedback.advice.why,
+      });
+      return afterGame(s, { ...s, ...decision, game, feedback });
     }
     case "dismissWarning":
       return { ...s, warning: null };

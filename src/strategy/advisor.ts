@@ -10,7 +10,7 @@ import type { Rules } from "@/engine/rules";
  */
 export type ChartCode = "H" | "S" | "Dh" | "Ds" | "P" | "Rh" | "Rs" | "Rp";
 
-export type SpotType = "pair" | "soft" | "hard-stiff" | "hard-double" | "hard-low" | "hard-pat";
+export type SpotType = "pair" | "soft" | "hard-stiff" | "hard-double" | "hard-low" | "hard-pat" | "insurance";
 
 export const SPOT_LABELS: Record<SpotType, string> = {
   pair: "Pairs",
@@ -19,6 +19,7 @@ export const SPOT_LABELS: Record<SpotType, string> = {
   "hard-double": "Doubling 9–11",
   "hard-low": "Low hard ≤8",
   "hard-pat": "Pat 17+",
+  insurance: "Insurance",
 };
 
 export interface Situation {

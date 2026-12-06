@@ -169,7 +169,7 @@ function DeviationLine({ cards, up, tc, canSurrender }: { cards: readonly import
 const feedbackText = (f: Feedback) =>
   f.correct
     ? `Correct. ${f.advice.label}: ${ACTION_NAMES[f.chosen]}.`
-    : `Missed. ${f.advice.label}: book play was ${ACTION_NAMES[f.advice.action]}${f.evLoss > 0.0005 ? `, costing ${f.evLoss.toFixed(3)} bets` : ""}.`;
+    : `Missed. ${f.advice.label}: book play was ${ACTION_NAMES[f.recommended]}${f.evLoss > 0.0005 ? `, costing ${f.evLoss.toFixed(3)} bets` : ""}.`;
 
 function FeedbackLine() {
   const { state } = useTable();
@@ -182,7 +182,7 @@ function FeedbackLine() {
         </>
       ) : (
         <>
-          <b className="text-bad">Missed.</b> {f.advice.label}: book play was {ACTION_NAMES[f.advice.action]}
+          <b className="text-bad">Missed.</b> {f.advice.label}: book play was {ACTION_NAMES[f.recommended]}
           {f.evLoss > 0.0005 ? `, costing ${f.evLoss.toFixed(3)} bets` : ""}.
         </>
       )}
