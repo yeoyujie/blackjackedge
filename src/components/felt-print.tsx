@@ -7,7 +7,7 @@ export function FeltPrint({ rules }: { rules: Rules }) {
   const ins = rules.insurance ? "Insurance pays 2 to 1" : "No insurance";
   return (
     <div className="pointer-events-none select-none" aria-label={`${pays}. ${dealer}. ${ins}.`}>
-      <svg viewBox="0 0 600 150" className="w-full max-w-[640px] mx-auto block" aria-hidden>
+      <svg viewBox="0 0 600 150" className="w-full mx-auto block" aria-hidden>
         <defs>
           <path id="arc-outer" d="M 50 24 Q 300 140 550 24" />
           <path id="arc-inner" d="M 110 68 Q 300 160 490 68" />

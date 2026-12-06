@@ -129,44 +129,51 @@ export function TableView() {
             </div>
           ) : null}
 
-          {/* dealer */}
-          <div className="mt-2 flex flex-col items-center gap-2" aria-label="Dealer">
-            <div className="min-h-[calc(var(--card-w)*1.4)]">
-              {game.dealer.length ? (
-                <CardFan cards={game.dealer} delays={dealerDelays} hiddenIndex={game.holeRevealed ? undefined : 1} flipIndex={game.holeRevealed ? 1 : undefined} />
+          {/* Dealer and player sit in one centered stack so you can compare them at a glance. */}
+          <div className="flex flex-1 flex-col items-center justify-center py-2">
+            {/* dealer */}
+            <div className="flex flex-col items-center gap-2" aria-label="Dealer">
+              <div className="min-h-[calc(var(--card-w)*1.4)]">
+                {game.dealer.length ? (
+                  <CardFan cards={game.dealer} delays={dealerDelays} hiddenIndex={game.holeRevealed ? undefined : 1} flipIndex={game.holeRevealed ? 1 : undefined} />
+                ) : null}
+              </div>
+              <div className="min-h-7">
+                <TotalBadge cards={game.holeRevealed ? game.dealer : game.dealer.slice(0, 1)} show={settings.showTotals && game.dealer.length > 0} />
+              </div>
+            </div>
+
+            <div className="w-full max-w-[520px]">
+              <FeltPrint rules={settings.rules} />
+            </div>
+
+            {/* center message */}
+            <div className="-mt-3 mb-4 flex min-h-10 items-center justify-center text-center" aria-live="polite">
+              {game.phase === "betting" ? (
+                <p className="font-display display-italic text-xl text-fg/80">Place your bet and deal.</p>
+              ) : game.phase === "insurance" ? (
+                <p className="font-display display-italic text-xl">Dealer shows an ace. Insurance?</p>
+              ) : net !== null ? (
+                <p className={cx("pop font-display text-3xl", net > 0 ? "text-good" : net < 0 ? "text-bad" : "text-fg")} style={{ animationDelay: `${resultDelay}ms` }}>
+                  {net === 0 ? "Push" : signedMoney(net)}
+                </p>
               ) : null}
             </div>
-            <TotalBadge cards={game.holeRevealed ? game.dealer : game.dealer.slice(0, 1)} show={settings.showTotals && game.dealer.length > 0} />
-          </div>
 
-          <FeltPrint rules={settings.rules} />
-
-          {/* center message */}
-          <div className="flex min-h-10 items-center justify-center text-center" aria-live="polite">
-            {game.phase === "betting" ? (
-              <p className="font-display display-italic text-xl text-fg/80">Place your bet and deal.</p>
-            ) : game.phase === "insurance" ? (
-              <p className="font-display display-italic text-xl">Dealer shows an ace. Insurance?</p>
-            ) : net !== null ? (
-              <p className={cx("pop font-display text-3xl", net > 0 ? "text-good" : net < 0 ? "text-bad" : "text-fg")} style={{ animationDelay: `${resultDelay}ms` }}>
-                {net === 0 ? "Push" : signedMoney(net)}
-              </p>
-            ) : null}
-          </div>
-
-          {/* player */}
-          <div className="mt-auto flex flex-wrap items-end justify-center gap-2 sm:gap-4" aria-label="Your hands">
-            {game.hands.map((h, i) => (
-              <PlayerHandView
-                key={i}
-                hand={h}
-                active={game.phase === "player" && i === game.active}
-                multi={game.hands.length > 1}
-                showTotal={settings.showTotals}
-                delays={h.cards.map((_, j) => (i === 0 && game.hands.length === 1 ? dealDelay(j * 2) : 0))}
-                resultDelay={resultDelay}
-              />
-            ))}
+            {/* player */}
+            <div className="flex min-h-[calc(var(--card-w)*1.4+2.25rem)] flex-wrap items-end justify-center gap-2 sm:gap-4" aria-label="Your hands">
+              {game.hands.map((h, i) => (
+                <PlayerHandView
+                  key={i}
+                  hand={h}
+                  active={game.phase === "player" && i === game.active}
+                  multi={game.hands.length > 1}
+                  showTotal={settings.showTotals}
+                  delays={h.cards.map((_, j) => (i === 0 && game.hands.length === 1 ? dealDelay(j * 2) : 0))}
+                  resultDelay={resultDelay}
+                />
+              ))}
+            </div>
           </div>
         </section>
 
