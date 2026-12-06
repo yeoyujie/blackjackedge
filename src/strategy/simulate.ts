@@ -10,6 +10,7 @@ import { bestPlay } from "./advisor";
 
 export interface SimResult {
   action: PlayerAction;
+  /** Rounds played. 0 when the action can't be taken from this deal (illegal, or the round settles on the deal). */
   n: number;
   win: number;
   push: number;
@@ -47,5 +48,6 @@ export function simulateSpot(player: [Rank, Rank], up: Rank, rules: Rules, actio
     else push++;
     done++;
   }
+  if (done === 0) return { action, n: 0, win: 0, push: 0, lose: 0, ev: 0 };
   return { action, n: done, win: win / done, push: push / done, lose: lose / done, ev: total / done };
 }
