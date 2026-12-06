@@ -74,6 +74,12 @@ export function parseSpot(input: string): { cards: Rank[]; up: Rank } | string {
   return { cards: cards as Rank[], up };
 }
 
+/** Reads a shared /lab link with parseSpot's rules; anything it rejects (bad ranks, a bust hand) opens the default spot. */
+export function spotFromQuery(cards: string | null, up: string | null): { cards: Rank[]; up: Rank } {
+  const r = parseSpot(`${cards ?? ""} v ${up ?? ""}`);
+  return typeof r === "string" ? { cards: ["A", "7"], up: "9" } : r;
+}
+
 const HARD = Array.from({ length: 16 }, (_, i) => i + 5);
 const SOFT = Array.from({ length: 8 }, (_, i) => i + 13);
 const PAIRS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
@@ -84,11 +90,7 @@ export function ScenarioLab() {
   const params = useSearchParams();
   const rules = state.settings.rules;
 
-  const initial = useMemo(() => {
-    const c = params.get("cards")?.split(",").map(norm).filter(Boolean) as Rank[] | undefined;
-    const u = norm(params.get("up") ?? "");
-    return { cards: c && c.length >= 2 ? c : (["A", "7"] as Rank[]), up: u ?? ("9" as Rank) };
-  }, [params]);
+  const initial = useMemo(() => spotFromQuery(params.get("cards"), params.get("up")), [params]);
 
   const [cards, setCards] = useState<Rank[]>(initial.cards);
   const [up, setUp] = useState<Rank>(initial.up);

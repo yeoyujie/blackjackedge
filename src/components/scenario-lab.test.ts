@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { totalOfRanks } from "@/engine/hand";
-import { exampleCards } from "./scenario-lab";
+import { exampleCards, spotFromQuery } from "./scenario-lab";
 
 describe("exampleCards", () => {
   it("gives every hard total in the picker as a two-card starting hand", () => {
@@ -9,5 +9,25 @@ describe("exampleCards", () => {
       expect(cards, `hard ${v}`).toHaveLength(2);
       expect(totalOfRanks(cards), `hard ${v}`).toEqual({ total: v, soft: false });
     }
+  });
+});
+
+describe("spotFromQuery", () => {
+  const fallback = { cards: ["A", "7"], up: "9" };
+
+  it("loads a shared hand", () => {
+    expect(spotFromQuery("10,6", "10")).toEqual({ cards: ["10", "6"], up: "10" });
+    expect(spotFromQuery("A,2,3", "A")).toEqual({ cards: ["A", "2", "3"], up: "A" });
+  });
+
+  it("falls back to the default hand for a bust hand", () => {
+    expect(spotFromQuery("K,Q,5", "9")).toEqual(fallback);
+  });
+
+  it("falls back to the default hand for unreadable cards or upcards", () => {
+    expect(spotFromQuery("A,7,Z", "9")).toEqual(fallback);
+    expect(spotFromQuery("A", "9")).toEqual(fallback);
+    expect(spotFromQuery("10,6", "Z")).toEqual(fallback);
+    expect(spotFromQuery(null, null)).toEqual(fallback);
   });
 });
