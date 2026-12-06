@@ -44,6 +44,8 @@ export interface SessionData {
   decisions: DecisionRecord[];
   rounds: RoundRecord[];
   updatedAt: number;
+  /** When stats were last cleared. Merges drop anything recorded before it, so a clear reaches every synced device. */
+  clearedAt?: number;
   /** Synced alongside stats for signed-in players; the newer choice wins. */
   appearance?: Appearance;
 }

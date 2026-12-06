@@ -1,4 +1,6 @@
+import { RANKS } from "@/engine/cards";
 import { SPOT_LABELS, type SpotType } from "@/strategy/advisor";
+import { parseAppearance } from "@/theme/appearance";
 import type { DecisionRecord, RoundRecord, SessionData } from "./types";
 
 export interface SpotStat {
@@ -137,16 +139,66 @@ export function cellAccuracy(data: SessionData): Map<string, { seen: number; cor
   return m;
 }
 
+/** Unions two copies of a session, minus anything recorded before the latest Clear stats on either side. */
 export function mergeSessions(a: SessionData, b: SessionData): SessionData {
+  const clearedAt = Math.max(a.clearedAt ?? 0, b.clearedAt ?? 0);
   const ds = new Map<string, DecisionRecord>();
-  for (const d of [...a.decisions, ...b.decisions]) ds.set(d.id, d);
+  for (const d of [...a.decisions, ...b.decisions]) if (d.ts > clearedAt) ds.set(d.id, d);
   const rs = new Map<string, RoundRecord>();
-  for (const r of [...a.rounds, ...b.rounds]) rs.set(`${r.ts}-${r.roundId}`, r);
+  for (const r of [...a.rounds, ...b.rounds]) if (r.ts > clearedAt) rs.set(`${r.ts}-${r.roundId}`, r);
   return {
     decisions: [...ds.values()].sort((x, y) => x.ts - y.ts).slice(-5000),
     rounds: [...rs.values()].sort((x, y) => x.ts - y.ts).slice(-5000),
     updatedAt: Math.max(a.updatedAt, b.updatedAt),
+    clearedAt: clearedAt || undefined,
     appearance: newer(a.appearance, b.appearance),
+  };
+}
+
+const num = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
+const isRank = (x: unknown) => (RANKS as readonly unknown[]).includes(x);
+const CHOICES: Record<DecisionRecord["chosen"], true> = { hit: true, stand: true, double: true, split: true, surrender: true, insurance: true, "no-insurance": true };
+const isChoice = (x: unknown) => typeof x === "string" && Object.hasOwn(CHOICES, x);
+
+function isDecision(x: unknown): x is DecisionRecord {
+  const d = x as Record<keyof DecisionRecord, unknown> | null;
+  return (
+    !!d &&
+    typeof d.id === "string" &&
+    num(d.ts) &&
+    num(d.roundId) &&
+    typeof d.label === "string" &&
+    typeof d.spot === "string" &&
+    Object.hasOwn(SPOT_LABELS, d.spot) &&
+    Array.isArray(d.cards) &&
+    d.cards.every(isRank) &&
+    isRank(d.up) &&
+    isChoice(d.chosen) &&
+    isChoice(d.recommended) &&
+    typeof d.correct === "boolean" &&
+    num(d.evLoss) &&
+    typeof d.why === "string" &&
+    num(d.trueCount) &&
+    typeof d.drill === "boolean"
+  );
+}
+
+function isRound(x: unknown): x is RoundRecord {
+  const r = x as Record<keyof RoundRecord, unknown> | null;
+  return !!r && num(r.roundId) && num(r.ts) && num(r.bet) && num(r.net) && num(r.bankrollAfter) && typeof r.drill === "boolean";
+}
+
+/** Parses a session from outside (a sync request): null if the shape is wrong, and malformed records are dropped. */
+export function parseSession(x: unknown): SessionData | null {
+  const s = x as Record<keyof SessionData, unknown> | null;
+  if (!s || !Array.isArray(s.decisions) || !Array.isArray(s.rounds) || !num(s.updatedAt)) return null;
+  if (s.clearedAt !== undefined && !num(s.clearedAt)) return null;
+  return {
+    decisions: s.decisions.filter(isDecision),
+    rounds: s.rounds.filter(isRound),
+    updatedAt: s.updatedAt,
+    clearedAt: s.clearedAt,
+    appearance: parseAppearance(s.appearance) ?? undefined,
   };
 }
 

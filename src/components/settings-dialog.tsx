@@ -30,7 +30,7 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
 
 export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const { state, dispatch } = useTable();
+  const { state, dispatch, syncStatus } = useTable();
   const { settings, game } = state;
   const r = settings.rules;
   const midHand = game.phase === "player" || game.phase === "insurance";
@@ -291,7 +291,11 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
                 Reset bankroll
               </button>
               <button
-                onClick={() => confirm("Clear all decision history and stats on this device?") && dispatch({ type: "resetSession" })}
+                onClick={() => {
+                  const synced = syncStatus !== "off";
+                  const where = synced ? "from your account on every device" : "on this device";
+                  if (confirm(`Clear all decision history and stats ${where}?`)) dispatch({ type: "resetSession", synced });
+                }}
                 className="rounded-md px-3 py-1.5 text-sm font-semibold text-bad ring-1 ring-bad/40 hover:bg-bad/10"
               >
                 Clear stats

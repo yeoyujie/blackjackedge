@@ -87,7 +87,8 @@ export type TableAction =
   | { type: "startDrill"; drill: DrillConfig }
   | { type: "stopDrill" }
   | { type: "resetBankroll" }
-  | { type: "resetSession" }
+  /** `synced` also clears the signed-in account's copy; a guest's clear stays on this device. */
+  | { type: "resetSession"; synced: boolean }
   | { type: "shuffle" }
   | { type: "hydrate"; settings: Settings; session: SessionData; bankroll: number; seed: number }
   | { type: "replaceSession"; session: SessionData }
@@ -294,8 +295,10 @@ export function tableReducer(s: TableState, a: TableAction): TableState {
     case "resetBankroll":
       if (s.game.phase === "player" || s.game.phase === "insurance") return s;
       return { ...s, game: gameReducer(s.game, { type: "setBankroll", bankroll: s.settings.startingBankroll }) };
-    case "resetSession":
-      return { ...s, session: { ...EMPTY_SESSION, updatedAt: Date.now() }, roundDecisions: [] };
+    case "resetSession": {
+      const now = Date.now();
+      return { ...s, session: { ...EMPTY_SESSION, updatedAt: now, clearedAt: a.synced ? now : undefined }, roundDecisions: [] };
+    }
     case "shuffle":
       if (s.game.phase === "player" || s.game.phase === "insurance") return s;
       return { ...s, game: gameReducer(s.game, { type: "shuffle", seed: Math.floor(Math.random() * 2 ** 31) }) };
