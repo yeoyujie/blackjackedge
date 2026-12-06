@@ -3,14 +3,13 @@
 import { useEffect, useMemo } from "react";
 import { legalActions, type PlayerAction } from "@/engine/game";
 import { composition, cutCardReached, decksRemaining, penetrationUsed, trueCount } from "@/engine/shoe";
-import { adviceFor, type DealSpeed } from "@/session/table-store";
+import { dealTiming, SPEED_MS } from "@/session/deal-timing";
+import { adviceFor } from "@/session/table-store";
 import { CoachPanel } from "./coach-panel";
 import { FeltPrint } from "./felt-print";
 import { CardFan, PlayerHandView, TotalBadge } from "./hand-view";
 import { useTable } from "./table-provider";
 import { ACTION_NAMES, cx, Kbd, money, signedMoney } from "./ui";
-
-const SPEED_MS: Record<DealSpeed, number> = { slow: 450, normal: 260, fast: 130, instant: 0 };
 
 const ACTIONS: { a: PlayerAction; key: string }[] = [
   { a: "hit", key: "H" },
@@ -76,11 +75,9 @@ export function TableView() {
   }, [dispatch, game.phase, between, warning, state.bet]);
 
   // ---------- animation timing ----------
-  const firstDeal = game.hands.length === 1 && game.hands[0].cards.length === 2 && game.dealer.length === 2;
-  const dealDelay = (order: number) => (firstDeal ? order * ms * 0.7 : 0);
-  const dealerExtra = Math.max(0, game.dealer.length - 2);
-  const dealerDelays = game.dealer.map((_, i) => (i < 2 ? dealDelay(i * 2 + 1) : ms * 0.6 + (i - 2) * ms * 1.1));
-  const resultDelay = game.phase === "settled" ? ms * 0.6 + dealerExtra * ms * 1.1 + 80 : 0;
+  const timing = dealTiming(game, ms);
+  const dealerDelays = timing.dealer;
+  const resultDelay = timing.result;
 
   if (!ready)
     return (
@@ -169,7 +166,7 @@ export function TableView() {
                   active={game.phase === "player" && i === game.active}
                   multi={game.hands.length > 1}
                   showTotal={settings.showTotals}
-                  delays={h.cards.map((_, j) => (i === 0 && game.hands.length === 1 ? dealDelay(j * 2) : 0))}
+                  delays={timing.player(i)}
                   resultDelay={resultDelay}
                 />
               ))}
