@@ -181,7 +181,7 @@ export function TableView() {
         {/* ---------- controls ---------- */}
         <section aria-label="Actions" className="rounded-2xl bg-surface p-3 ring-1 ring-fg/8">
           {game.phase === "player" ? (
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
               {ACTIONS.map(({ a, key }) => {
                 const ok = legal.has(a);
                 return (

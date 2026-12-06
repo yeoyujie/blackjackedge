@@ -182,7 +182,7 @@ export function ScenarioLab() {
   const between = state.game.phase === "betting" || state.game.phase === "settled";
 
   return (
-    <div className="mx-auto grid w-full max-w-[1200px] gap-6 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:p-6">
+    <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-6 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:p-6">
       <section aria-labelledby="lab-title">
         <h1 id="lab-title" className="font-display text-4xl">Scenario Lab</h1>
         <p className="mt-1 max-w-[52ch] text-muted">
@@ -281,7 +281,7 @@ export function ScenarioLab() {
         )}
 
         <h2 className="mt-6 text-sm font-semibold">Dealer shows</h2>
-        <div className="mt-2 grid grid-cols-10 gap-1.5" role="radiogroup" aria-label="Dealer upcard" onKeyDown={radioArrows((i) => setUp(UPCARDS[i]))}>
+        <div className="mt-2 grid grid-cols-5 gap-1.5 sm:grid-cols-10" role="radiogroup" aria-label="Dealer upcard" onKeyDown={radioArrows((i) => setUp(UPCARDS[i]))}>
           {UPCARDS.map((u) => {
             // A typed "16 v K" keeps the K card but checks the 10, so the group always has one tab stop.
             const on = cardValue(up) === cardValue(u);
