@@ -5,6 +5,8 @@
 import { cardValue, type Rank } from "@/engine/cards";
 import type { PlayerAction } from "@/engine/game";
 import { totalOfRanks } from "@/engine/hand";
+import { DEFAULT_RULES, type Rules } from "@/engine/rules";
+import { chartCode } from "./advisor";
 
 interface Index {
   total: number;
@@ -14,6 +16,8 @@ interface Index {
   /** Deviate when TC >= index (dir "up") or TC <= index (dir "down"). */
   index: number;
   dir: "up" | "down";
+  /** Applies only where basic strategy surrenders; every other index applies only where it doesn't. */
+  basicSurrenders?: boolean;
 }
 
 const INDICES: Index[] = [
@@ -38,6 +42,8 @@ const INDICES: Index[] = [
   { total: 14, up: 10, action: "surrender", index: 3, dir: "up" },
   { total: 15, up: 9, action: "surrender", index: 2, dir: "up" },
   { total: 15, up: 11, action: "surrender", index: 1, dir: "up" },
+  // Fab 4 surrenders 15 vs 10 at TC >= 0. Basic strategy already surrenders it, so the departure is hitting below 0.
+  { total: 15, up: 10, action: "hit", index: 0, dir: "down", basicSurrenders: true },
 ];
 
 export interface DeviationNote {
@@ -46,12 +52,23 @@ export interface DeviationNote {
   active: boolean;
 }
 
-export function deviationFor(cards: readonly Rank[], up: Rank, tc: number, canSurrender: boolean): DeviationNote | null {
+export function deviationFor(cards: readonly Rank[], up: Rank, tc: number, canSurrender: boolean, rules: Rules = DEFAULT_RULES): DeviationNote | null {
   const { total, soft } = totalOfRanks(cards);
   if (soft) return null;
   const pair = cards.length === 2 && cardValue(cards[0]) === cardValue(cards[1]);
+  const { code, spot } = chartCode({ cards, dealerUp: up, rules, canDouble: false, canSplit: pair, canSurrender });
+  // A pair that basic strategy splits is never played as its total, so hard-total indices don't apply to it.
+  const splits = spot === "pair";
+  const surrenders = canSurrender && !splits && code.startsWith("R");
   const u = cardValue(up);
-  const idx = INDICES.find((i) => i.total === total && i.up === u && !!i.pair === (pair && !!i.pair) && (i.action !== "surrender" || canSurrender));
+  const idx = INDICES.find(
+    (i) =>
+      i.total === total &&
+      i.up === u &&
+      (i.pair ? pair : !splits) &&
+      !!i.basicSurrenders === surrenders &&
+      (i.action !== "surrender" || canSurrender),
+  );
   if (!idx) return null;
   const active = idx.dir === "up" ? tc >= idx.index : tc <= idx.index;
   const sign = idx.index > 0 ? `+${idx.index}` : String(idx.index);

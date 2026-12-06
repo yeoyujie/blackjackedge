@@ -136,8 +136,8 @@ export function ScenarioLab() {
   };
   const advice = bestPlay(situation);
   const evs = evForActions(situation);
-  const dev = deviationFor(cards, up, tc, situation.canSurrender);
-  const devAny = deviationFor(cards, up, 0, situation.canSurrender);
+  const dev = deviationFor(cards, up, tc, situation.canSurrender, rules);
+  const devAny = deviationFor(cards, up, 0, situation.canSurrender, rules);
 
   const selectedType: { kind: Spot["kind"]; v: number } | null = isPair
     ? { kind: "pair", v: cardValue(cards[0]) }
@@ -163,7 +163,7 @@ export function ScenarioLab() {
       const actions = (Object.keys(evs) as PlayerAction[]).filter((a) => a !== "surrender");
       const p: [Rank, Rank] = [cards[0], cards[1]];
       const out = actions.map((a, i) => simulateSpot(p, up, rules, a, 6000, 1000 + i));
-      if (evs.surrender !== undefined) out.push({ action: "surrender", n: 1, win: 0, push: 0, lose: 1, ev: -0.5 });
+      if (evs.surrender !== undefined) out.push({ action: "surrender", n: 1, win: 0, push: 0, lose: 1, ev: evs.surrender });
       setSimState({ key: spotKey, rows: out });
       setSimming(false);
     }, 16);

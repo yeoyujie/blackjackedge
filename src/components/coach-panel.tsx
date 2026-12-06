@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { trueCount } from "@/engine/shoe";
+import type { Situation } from "@/strategy/advisor";
 import { deviationFor, insuranceNote } from "@/strategy/deviations";
 import { DRILL_SETS, parseLabel, spotLabel } from "@/session/drills";
 import { computeStats } from "@/session/stats";
@@ -79,7 +80,7 @@ export function CoachPanel() {
           <div className="mt-3">
             <EVTable evs={help.evs} best={help.advice.action} compact />
           </div>
-          {settings.showCount && situ ? <DeviationLine cards={situ.cards} up={situ.dealerUp} tc={tc} canSurrender={situ.canSurrender} /> : null}
+          {settings.showCount && situ ? <DeviationLine situ={situ} tc={tc} /> : null}
         </Panel>
       ) : null}
 
@@ -160,8 +161,8 @@ export function CoachPanel() {
   );
 }
 
-function DeviationLine({ cards, up, tc, canSurrender }: { cards: readonly import("@/engine/cards").Rank[]; up: import("@/engine/cards").Rank; tc: number; canSurrender: boolean }) {
-  const d = deviationFor(cards, up, tc, canSurrender);
+function DeviationLine({ situ, tc }: { situ: Situation; tc: number }) {
+  const d = deviationFor(situ.cards, situ.dealerUp, tc, situ.canSurrender, situ.rules);
   if (!d) return null;
   return <p className={cx("mt-2 rounded-md px-2 py-1.5 text-xs leading-relaxed", d.active ? "bg-accent/15 text-fg" : "bg-fg/5 text-muted")}>{d.text}</p>;
 }
