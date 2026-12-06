@@ -24,6 +24,11 @@ export function cardsFor(kind: HandKind, value: number): [Rank, Rank] {
     return [r(value), r(value)];
   }
   if (kind === "soft") return Math.random() < 0.5 ? ["A", r(value - 11)] : [r(value - 11), "A"];
+  if (value === 20) {
+    // Two tens are the only two-card hard 20. Different ranks (10,K) still pair by value, but tens are never split.
+    const a = pick(TENS);
+    return [a, pick(TENS.filter((t) => t !== a))];
+  }
   const splits: [number, number][] = [];
   for (let a = 2; a <= 10; a++) {
     const b = value - a;

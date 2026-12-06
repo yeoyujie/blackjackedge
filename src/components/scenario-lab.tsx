@@ -35,7 +35,7 @@ export function exampleCards(kind: Spot["kind"], v: number): Rank[] {
   if (kind === "soft") return ["A", R(v - 11)];
   const LOW: Record<number, Rank[]> = { 5: ["3", "2"], 6: ["4", "2"], 7: ["5", "2"], 8: ["5", "3"], 9: ["6", "3"], 10: ["6", "4"], 11: ["7", "4"] };
   if (v <= 11) return LOW[v];
-  if (v === 20) return ["10", "6", "4"];
+  if (v === 20) return ["10", "K"];
   return ["10", R(v - 10)];
 }
 
