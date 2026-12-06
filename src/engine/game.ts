@@ -92,25 +92,27 @@ function canDoubleTotal(rules: Rules, hand: PlayerHand): boolean {
   return rules.doubleOn === "9-11" ? t.total >= 9 && t.total <= 11 : t.total >= 10 && t.total <= 11;
 }
 
+function canSplit(rules: Rules, h: PlayerHand, handCount: number, bankroll: number): boolean {
+  return h.cards.length === 2 && isPair(h.cards) && handCount < rules.maxHands && bankroll >= h.bet && (!h.splitAces || rules.resplitAces);
+}
+
+/** A split hand that just got its second card stands on 21, and split aces stand unless they may be hit or split again. */
+function standIfFinished(h: PlayerHand, rules: Rules, handCount: number, bankroll: number) {
+  if (handTotal(h.cards).total === 21 || (h.splitAces && !rules.hitSplitAces && !canSplit(rules, h, handCount, bankroll))) h.done = true;
+}
+
 export function legalActions(s: GameState): Set<PlayerAction> {
   const out = new Set<PlayerAction>();
   const h = activeHand(s);
   if (!h || h.done) return out;
   const { rules } = s;
   out.add("stand");
+  if (canSplit(rules, h, s.hands.length, s.bankroll)) out.add("split");
   if (h.splitAces && !rules.hitSplitAces) return out;
   out.add("hit");
   const twoCards = h.cards.length === 2;
   if (twoCards && s.bankroll >= h.bet && canDoubleTotal(rules, h) && (!h.fromSplit || rules.doubleAfterSplit))
     out.add("double");
-  if (
-    twoCards &&
-    isPair(h.cards) &&
-    s.hands.length < rules.maxHands &&
-    s.bankroll >= h.bet &&
-    (!h.splitAces || rules.resplitAces)
-  )
-    out.add("split");
   if (twoCards && s.hands.length === 1 && rules.surrender !== "none") out.add("surrender");
   return out;
 }
@@ -277,8 +279,7 @@ function playerAction(s: GameState, action: PlayerAction): GameState {
       h.splitAces = aces;
       drawTo(h);
       hands.splice(s.active + 1, 0, second);
-      if (aces && !s.rules.hitSplitAces && !(s.rules.resplitAces && isPair(h.cards))) h.done = true;
-      if (handTotal(h.cards).total === 21) h.done = true;
+      standIfFinished(h, s.rules, hands.length, bankroll);
       break;
     }
   }
@@ -300,8 +301,7 @@ function advance(s: GameState): GameState {
       const [c, next] = draw(shoe);
       shoe = next;
       h.cards.push(c);
-      const resplittable = h.splitAces && s.rules.resplitAces && isPair(h.cards) && hands.length < s.rules.maxHands;
-      if ((h.splitAces && !s.rules.hitSplitAces && !resplittable) || handTotal(h.cards).total === 21) h.done = true;
+      standIfFinished(h, s.rules, hands.length, s.bankroll);
     }
   }
   const next = { ...s, hands, shoe, active: Math.min(i, hands.length - 1) };
@@ -336,8 +336,8 @@ function finishRound(s: GameState): GameState {
     const natural = playerNatural && isNatural(h.cards);
     let result: HandResult;
     let net: number;
-    if (h.surrendered) {
-      // Late surrender loses to a (peeked) dealer blackjack anyway, but peeks happen before surrender.
+    if (h.surrendered && !(dealerBJ && rules.surrender === "late")) {
+      // Early surrender beats a dealer blackjack. Late surrender doesn't, which only matters without a peek (ENHC).
       result = "surrender";
       net = -h.bet / 2;
     } else if (dealerBJ) {

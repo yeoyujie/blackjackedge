@@ -85,8 +85,17 @@ describe("EV ranking matches the chart on clear-cut spots", () => {
     expect(best(cards, up)).toBe(want);
   });
 
-  it("surrender is always worth exactly −0.5", () => {
+  it("surrender is worth exactly −0.5 when the dealer peeks", () => {
     const ev = evForActions({ cards: ["10", "6"], dealerUp: "10", rules: DEFAULT_RULES, canDouble: true, canSplit: false, canSurrender: true });
     expect(ev.surrender).toBe(-0.5);
+  });
+
+  it("without a peek, late surrender also loses the whole bet whenever the dealer has blackjack", () => {
+    const enhc: Rules = { ...DEFAULT_RULES, dealerPeeks: false, surrender: "late" };
+    const surrender = (up: Rank) => evForActions({ cards: ["10", "6"], dealerUp: up, rules: enhc, canDouble: true, canSplit: false, canSurrender: true }).surrender;
+    // Infinite deck: an ace hides under a 10 one time in 13, a ten under an ace four times in 13.
+    expect(surrender("10")).toBeCloseTo(-0.5 * (12 / 13) - 1 / 13, 12);
+    expect(surrender("A")).toBeCloseTo(-0.5 * (9 / 13) - 4 / 13, 12);
+    expect(surrender("9")).toBe(-0.5);
   });
 });

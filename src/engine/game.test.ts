@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createGame, gameReducer, legalActions, type GameState } from "./game";
 import { DEFAULT_RULES, type Rules } from "./rules";
 import type { Rank } from "./cards";
+import { adviceFor } from "@/session/table-store";
 
 const rules = (over: Partial<Rules> = {}): Rules => ({ ...DEFAULT_RULES, ...over });
 
@@ -122,6 +123,53 @@ describe("player decisions", () => {
   });
 });
 
+describe("re-splitting aces", () => {
+  /** Puts these ranks on top of the shoe, in draw order. */
+  const stack = (g: GameState, ranks: Rank[]): GameState => ({
+    ...g,
+    shoe: { ...g.shoe, cards: [...ranks.map((rank, i) => ({ rank, suit: "S" as const, id: 900_000 + i })), ...g.shoe.cards] },
+  });
+  const adviceIsLegal = (g: GameState) => {
+    const help = adviceFor(g);
+    return !help || legalActions(g).has(help.advice.action);
+  };
+
+  it("lets an ace drawn onto a split ace be split again, and the coach says split", () => {
+    let g = stack(rigged(["A", "A"], ["6", "10"], { resplitAces: true }), ["A", "5", "7", "8"]);
+    g = gameReducer(g, { type: "split" });
+    expect(g.hands[0].cards.map((c) => c.rank)).toEqual(["A", "A"]);
+    expect(legalActions(g)).toEqual(new Set(["stand", "split"]));
+    expect(adviceFor(g)?.advice.action).toBe("split");
+    g = gameReducer(g, { type: "split" });
+    expect(g.hands).toHaveLength(3);
+    expect(g.phase).toBe("settled");
+  });
+
+  it("stands split aces that cannot be split again once the table's hand limit is reached", () => {
+    let g = stack(rigged(["A", "A"], ["6", "10"], { resplitAces: true, maxHands: 2 }), ["A", "9"]);
+    g = gameReducer(g, { type: "split" });
+    expect(g.phase).toBe("settled");
+    expect(g.hands.map((h) => h.cards.length)).toEqual([2, 2]);
+  });
+
+  it("stands split aces that cannot be split again because the bankroll is short", () => {
+    let g = stack(rigged(["A", "A"], ["6", "10"], { resplitAces: true }, 20), ["A", "9"]);
+    g = gameReducer(g, { type: "split" });
+    expect(g.phase).toBe("settled");
+  });
+
+  it("never advises an illegal play on split aces", () => {
+    for (const over of [{ resplitAces: true }, { resplitAces: true, maxHands: 2 as const }, { resplitAces: true, hitSplitAces: true }, {}]) {
+      let g = stack(rigged(["A", "A"], ["6", "10"], over), ["A", "A", "A", "5", "6", "7", "8", "9"]);
+      g = gameReducer(g, { type: "split" });
+      while (g.phase === "player") {
+        expect(adviceIsLegal(g)).toBe(true);
+        g = gameReducer(g, { type: adviceFor(g)!.advice.action });
+      }
+    }
+  });
+});
+
 describe("dealer play", () => {
   it("dealer hits soft 17 under H17 and stands under S17", () => {
     const h17 = gameReducer(rigged(["10", "8"], ["A", "6"], { insurance: false }), { type: "stand" });
@@ -137,6 +185,25 @@ describe("dealer play", () => {
     g = gameReducer(g, { type: "double" });
     expect(g.hands[0].result).toBe("lose");
     expect(g.bankroll).toBe(980);
+  });
+
+  it("without a peek, a late surrender loses the whole bet to a dealer blackjack", () => {
+    let g = rigged(["10", "6"], ["10", "A"], { dealerPeeks: false, surrender: "late" });
+    g = gameReducer(g, { type: "surrender" });
+    expect(g.hands[0].result).toBe("lose");
+    expect(g.bankroll).toBe(990);
+  });
+
+  it("without a peek, late surrender still returns half the bet when the dealer has no blackjack", () => {
+    let g = rigged(["10", "6"], ["10", "9"], { dealerPeeks: false, surrender: "late" });
+    g = gameReducer(g, { type: "surrender" });
+    expect(g.bankroll).toBe(995);
+  });
+
+  it("without a peek, early surrender returns half the bet even against a dealer blackjack", () => {
+    let g = rigged(["10", "6"], ["10", "A"], { dealerPeeks: false, surrender: "early" });
+    g = gameReducer(g, { type: "surrender" });
+    expect(g.bankroll).toBe(995);
   });
 });
 

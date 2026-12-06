@@ -157,7 +157,11 @@ export function evForActions(s: Situation): ActionEVs {
     }, 0);
     out.split = 2 * oneHand;
   }
-  if (s.canSurrender) out.surrender = -0.5;
+  if (s.canSurrender) {
+    // Without a peek, a late surrender still loses the whole bet to a dealer blackjack.
+    const pbj = rules.surrender === "late" && !rules.dealerPeeks ? dealerBlackjackChance(s.dealerUp) : 0;
+    out.surrender = -0.5 * (1 - pbj) - pbj;
+  }
 
   // Early surrender is decided before the peek, so compare against EVs that include the dealer-blackjack risk.
   if (rules.surrender === "early" && rules.dealerPeeks && s.canSurrender) {
