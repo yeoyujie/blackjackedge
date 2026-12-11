@@ -12,7 +12,7 @@ export interface PlayerHand {
   bet: number;
   doubled: boolean;
   surrendered: boolean;
-  /** Number of splits in this hand's lineage (0 = original hand). */
+  /** True for any hand created by a split, including the original hand once split. */
   fromSplit: boolean;
   splitAces: boolean;
   done: boolean;
@@ -76,10 +76,6 @@ export function createGame(opts: { rules: Rules; bankroll: number; seed: number 
 }
 
 // ---------- queries ----------
-
-export function dealerUpcard(s: GameState): Card | undefined {
-  return s.dealer[0];
-}
 
 export function activeHand(s: GameState): PlayerHand | undefined {
   return s.phase === "player" ? s.hands[s.active] : undefined;

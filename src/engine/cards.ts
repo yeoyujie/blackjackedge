@@ -27,6 +27,3 @@ export function hiLo(rank: Rank): -1 | 0 | 1 {
   return 0;
 }
 
-export function valueLabel(v: CardValue): string {
-  return v === 11 ? "A" : String(v);
-}
