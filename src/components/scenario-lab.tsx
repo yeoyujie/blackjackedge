@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { cardValue, RANKS, type Rank } from "@/engine/cards";
-import type { PlayerAction } from "@/engine/game";
+import { betweenHands, canDoubleTotal, type PlayerAction } from "@/engine/game";
 import { totalOfRanks } from "@/engine/hand";
 import { rulesLabel } from "@/engine/rules";
 import { bestPlay, type ChartCode } from "@/strategy/advisor";
@@ -74,6 +74,11 @@ export function parseSpot(input: string): { cards: Rank[]; up: Rank } | string {
   return { cards: cards as Rank[], up };
 }
 
+/** The shareable /lab link for a spot; spotFromQuery reads it back. */
+export function labHref(cards: readonly Rank[], up: Rank): string {
+  return `/lab?cards=${cards.join(",")}&up=${up}`;
+}
+
 /** Reads a shared /lab link with parseSpot's rules; anything it rejects (bad ranks, a bust hand) opens the default spot. */
 export function spotFromQuery(cards: string | null, up: string | null): { cards: Rank[]; up: Rank } {
   const r = parseSpot(`${cards ?? ""} v ${up ?? ""}`);
@@ -112,8 +117,8 @@ export function ScenarioLab() {
 
   // Keep the URL shareable.
   useEffect(() => {
-    const q = `?cards=${cards.join(",")}&up=${up}`;
-    if (window.location.search !== q) window.history.replaceState(null, "", `/lab${q}`);
+    const href = labHref(cards, up);
+    if (window.location.pathname + window.location.search !== href) window.history.replaceState(null, "", href);
   }, [cards, up]);
 
   const spotKey = `${cards.join(",")}|${up}|${JSON.stringify(rules)}`;
@@ -122,10 +127,7 @@ export function ScenarioLab() {
   const two = cards.length === 2;
   const isPair = two && cardValue(cards[0]) === cardValue(cards[1]);
   const t = totalOfRanks(cards);
-  const doubleOk =
-    two &&
-    (!afterSplit || rules.doubleAfterSplit) &&
-    (rules.doubleOn === "any" || (!t.soft && t.total >= (rules.doubleOn === "9-11" ? 9 : 10) && t.total <= 11));
+  const doubleOk = two && (!afterSplit || rules.doubleAfterSplit) && canDoubleTotal(rules, t);
   const situation = {
     cards,
     dealerUp: up,
@@ -139,7 +141,7 @@ export function ScenarioLab() {
   const dev = deviationFor(cards, up, tc, situation.canSurrender, rules);
   const devAny = deviationFor(cards, up, 0, situation.canSurrender, rules);
 
-  const selectedType: { kind: Spot["kind"]; v: number } | null = isPair
+  const selectedType: { kind: Spot["kind"]; v: number } = isPair
     ? { kind: "pair", v: cardValue(cards[0]) }
     : t.soft && t.total < 21
       ? { kind: "soft", v: t.total }
@@ -178,8 +180,8 @@ export function ScenarioLab() {
     dispatch({ type: "startDrill", drill: { id: "lab", name, spots } });
     router.push("/");
   };
-  const spotNow: Spot | null = two && selectedType ? { kind: selectedType.kind, value: selectedType.v, up } : null;
-  const between = state.game.phase === "betting" || state.game.phase === "settled";
+  const spotNow: Spot | null = two ? { kind: selectedType.kind, value: selectedType.v, up } : null;
+  const between = betweenHands(state.game);
 
   return (
     <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-6 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:p-6">
@@ -225,7 +227,7 @@ export function ScenarioLab() {
                 <legend className="mb-1.5 text-xs text-muted">{name}</legend>
                 <div className="flex flex-wrap gap-1.5">
                   {values.map((v) => {
-                    const on = selectedType?.kind === kind && selectedType.v === v;
+                    const on = selectedType.kind === kind && selectedType.v === v;
                     return (
                       <button
                         key={v}
@@ -276,7 +278,6 @@ export function ScenarioLab() {
               <button onClick={() => setCards(cards.slice(0, Math.max(2, cards.length - 1)))} className="rounded-md px-3 py-1 ring-1 ring-fg/15 hover:bg-fg/5">Remove last</button>
               <span className="self-center text-muted">Tap a rank to add it. Tap a chosen card to remove it.</span>
             </div>
-            {cards.length < 2 ? <p className="mt-1 text-sm text-bad">Add at least two cards.</p> : null}
           </div>
         )}
 
@@ -326,105 +327,103 @@ export function ScenarioLab() {
           </div>
         </div>
 
-        {cards.length >= 2 ? (
-          <>
-            {/* Only the spot and the play are announced; the tables below would be read out on every click. */}
-            <div aria-live="polite" aria-atomic="true">
-              <p className="mt-5 text-sm text-muted">{advice.label}</p>
-              <p className="font-display text-5xl text-good">{ACTION_NAMES[advice.action]}</p>
+        <>
+          {/* Only the spot and the play are announced; the tables below would be read out on every click. */}
+          <div aria-live="polite" aria-atomic="true">
+            <p className="mt-5 text-sm text-muted">{advice.label}</p>
+            <p className="font-display text-5xl text-good">{ACTION_NAMES[advice.action]}</p>
+          </div>
+          <p className="mt-1 text-sm text-muted">
+            Chart says: {CODE_TEXT[advice.code]}.{advice.fallback ? ` ${advice.fallback}` : ""}
+          </p>
+          <p className="mt-3 max-w-[60ch] leading-relaxed">{advice.why}</p>
+
+          <div className="mt-5">
+            <h3 className="mb-1.5 text-sm font-semibold">What each play is worth</h3>
+            <EVTable evs={evs} best={advice.action} />
+          </div>
+
+          {devAny ? (
+            <div className="mt-5 rounded-lg bg-shade/20 p-3 ring-1 ring-fg/8">
+              <label htmlFor="tc" className="flex items-baseline justify-between text-sm font-semibold">
+                <span>If you count cards: true count</span>
+                <span className="tabular-nums">{tc >= 0 ? "+" : ""}{tc}</span>
+              </label>
+              <input id="tc" type="range" min={-5} max={8} value={tc} onChange={(e) => setTc(Number(e.target.value))} className="mt-2 w-full accent-[var(--color-accent)]" />
+              {dev ? <p className={cx("mt-1 text-sm leading-relaxed", dev.active ? "text-accent" : "text-muted")}>{dev.text}</p> : null}
             </div>
-            <p className="mt-1 text-sm text-muted">
-              Chart says: {CODE_TEXT[advice.code]}.{advice.fallback ? ` ${advice.fallback}` : ""}
-            </p>
-            <p className="mt-3 max-w-[60ch] leading-relaxed">{advice.why}</p>
+          ) : null}
 
-            <div className="mt-5">
-              <h3 className="mb-1.5 text-sm font-semibold">What each play is worth</h3>
-              <EVTable evs={evs} best={advice.action} />
-            </div>
-
-            {devAny ? (
-              <div className="mt-5 rounded-lg bg-shade/20 p-3 ring-1 ring-fg/8">
-                <label htmlFor="tc" className="flex items-baseline justify-between text-sm font-semibold">
-                  <span>If you count cards: true count</span>
-                  <span className="tabular-nums">{tc >= 0 ? "+" : ""}{tc}</span>
-                </label>
-                <input id="tc" type="range" min={-5} max={8} value={tc} onChange={(e) => setTc(Number(e.target.value))} className="mt-2 w-full accent-[var(--color-accent)]" />
-                {dev ? <p className={cx("mt-1 text-sm leading-relaxed", dev.active ? "text-accent" : "text-muted")}>{dev.text}</p> : null}
-              </div>
-            ) : null}
-
-            <div className="mt-5">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold">Simulate it</h3>
-                <button onClick={runSim} disabled={simming || !two} className="rounded-md px-3 py-1.5 text-sm font-semibold ring-1 ring-fg/20 hover:bg-fg/5 disabled:opacity-40">
-                  {simming ? "Dealing 6,000 rounds per play…" : sim ? "Run again" : "Deal 6,000 rounds per play"}
-                </button>
-              </div>
-              {!two ? <p className="mt-1 text-xs text-muted">Simulation works on two-card starting hands.</p> : null}
-              {sim ? (
-                <table className="mt-2 w-full text-sm tabular-nums">
-                  <thead className="text-xs text-muted">
-                    <tr>
-                      <th className="py-1 text-left font-normal">Play</th>
-                      <th className="text-right font-normal">Win</th>
-                      <th className="text-right font-normal">Push</th>
-                      <th className="text-right font-normal">Lose</th>
-                      <th className="text-right font-normal">Avg per $1</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {sim.map((r) => (
-                      <tr key={r.action} className={cx(r.action === advice.action && "text-good")}>
-                        <td className="py-1 font-semibold">{ACTION_NAMES[r.action]}</td>
-                        {r.action === "surrender" ? (
-                          <td colSpan={3} className="text-right text-muted">Always lose half the bet</td>
-                        ) : (
-                          <>
-                            <td className="text-right">{(r.win * 100).toFixed(1)}%</td>
-                            <td className="text-right">{(r.push * 100).toFixed(1)}%</td>
-                            <td className="text-right">{(r.lose * 100).toFixed(1)}%</td>
-                          </>
-                        )}
-                        <td className="text-right">{r.ev >= 0 ? "+" : "−"}{Math.abs(r.ev).toFixed(3)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <caption className="caption-bottom pt-1.5 text-left text-[11px] text-muted">
-                    Real dealt rounds from an 8-deck shoe, best play after the first decision, dealer blackjacks excluded. Sampling noise is about ±0.03.
-                  </caption>
-                </table>
-              ) : null}
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-2">
-              <button onClick={playOut} disabled={!two || !between} className="rounded-lg bg-primary px-4 py-2.5 font-bold text-on-primary hover:bg-primary-hover disabled:opacity-40" aria-describedby={!between ? "play-busy" : undefined}>
-                Play this hand at the table
+          <div className="mt-5">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold">Simulate it</h3>
+              <button onClick={runSim} disabled={simming || !two} className="rounded-md px-3 py-1.5 text-sm font-semibold ring-1 ring-fg/20 hover:bg-fg/5 disabled:opacity-40">
+                {simming ? "Dealing 6,000 rounds per play…" : sim ? "Run again" : "Deal 6,000 rounds per play"}
               </button>
-              {!between ? (
-                <p id="play-busy" className="self-center text-xs text-muted">
-                  <Link href="/" className="underline underline-offset-2 hover:text-fg">Finish the hand at the table</Link> first.
-                </p>
-              ) : null}
-              {spotNow ? (
-                <>
-                  <button onClick={() => drill([spotNow], `Drill: ${advice.label}`)} className="rounded-lg px-4 py-2.5 font-semibold ring-1 ring-fg/20 hover:bg-fg/5">
-                    Drill this spot
-                  </button>
-                  <button
-                    onClick={() => drill(UPCARDS.map((u) => ({ ...spotNow, up: u })), `Drill: ${advice.label.replace(/ vs .*/, "")} vs every upcard`)}
-                    className="rounded-lg px-4 py-2.5 font-semibold ring-1 ring-fg/20 hover:bg-fg/5"
-                  >
-                    Drill vs every upcard
-                  </button>
-                </>
-              ) : null}
             </div>
-            <p className="mt-3 text-xs text-muted">
-              Want the whole picture? <Link href="/chart" className="underline underline-offset-2 hover:text-fg">Open the strategy chart</Link>.
-            </p>
-          </>
-        ) : null}
+            {!two ? <p className="mt-1 text-xs text-muted">Simulation works on two-card starting hands.</p> : null}
+            {sim ? (
+              <table className="mt-2 w-full text-sm tabular-nums">
+                <thead className="text-xs text-muted">
+                  <tr>
+                    <th className="py-1 text-left font-normal">Play</th>
+                    <th className="text-right font-normal">Win</th>
+                    <th className="text-right font-normal">Push</th>
+                    <th className="text-right font-normal">Lose</th>
+                    <th className="text-right font-normal">Avg per $1</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sim.map((r) => (
+                    <tr key={r.action} className={cx(r.action === advice.action && "text-good")}>
+                      <td className="py-1 font-semibold">{ACTION_NAMES[r.action]}</td>
+                      {r.action === "surrender" ? (
+                        <td colSpan={3} className="text-right text-muted">Always lose half the bet</td>
+                      ) : (
+                        <>
+                          <td className="text-right">{(r.win * 100).toFixed(1)}%</td>
+                          <td className="text-right">{(r.push * 100).toFixed(1)}%</td>
+                          <td className="text-right">{(r.lose * 100).toFixed(1)}%</td>
+                        </>
+                      )}
+                      <td className="text-right">{r.ev >= 0 ? "+" : "−"}{Math.abs(r.ev).toFixed(3)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <caption className="caption-bottom pt-1.5 text-left text-[11px] text-muted">
+                  Real dealt rounds from an 8-deck shoe, best play after the first decision, dealer blackjacks excluded. Sampling noise is about ±0.03.
+                </caption>
+              </table>
+            ) : null}
+          </div>
+
+          <div className="mt-6 flex flex-wrap gap-2">
+            <button onClick={playOut} disabled={!two || !between} className="rounded-lg bg-primary px-4 py-2.5 font-bold text-on-primary hover:bg-primary-hover disabled:opacity-40" aria-describedby={!between ? "play-busy" : undefined}>
+              Play this hand at the table
+            </button>
+            {!between ? (
+              <p id="play-busy" className="self-center text-xs text-muted">
+                <Link href="/" className="underline underline-offset-2 hover:text-fg">Finish the hand at the table</Link> first.
+              </p>
+            ) : null}
+            {spotNow ? (
+              <>
+                <button onClick={() => drill([spotNow], `Drill: ${advice.label}`)} className="rounded-lg px-4 py-2.5 font-semibold ring-1 ring-fg/20 hover:bg-fg/5">
+                  Drill this spot
+                </button>
+                <button
+                  onClick={() => drill(UPCARDS.map((u) => ({ ...spotNow, up: u })), `Drill: ${advice.label.replace(/ vs .*/, "")} vs every upcard`)}
+                  className="rounded-lg px-4 py-2.5 font-semibold ring-1 ring-fg/20 hover:bg-fg/5"
+                >
+                  Drill vs every upcard
+                </button>
+              </>
+            ) : null}
+          </div>
+          <p className="mt-3 text-xs text-muted">
+            Want the whole picture? <Link href="/chart" className="underline underline-offset-2 hover:text-fg">Open the strategy chart</Link>.
+          </p>
+        </>
       </section>
     </div>
   );

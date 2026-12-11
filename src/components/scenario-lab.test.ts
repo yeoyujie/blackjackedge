@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { totalOfRanks } from "@/engine/hand";
-import { exampleCards, spotFromQuery } from "./scenario-lab";
+import { exampleCards, labHref, spotFromQuery } from "./scenario-lab";
 
 describe("exampleCards", () => {
   it("gives every hard total in the picker as a two-card starting hand", () => {
@@ -29,5 +29,15 @@ describe("spotFromQuery", () => {
     expect(spotFromQuery("A", "9")).toEqual(fallback);
     expect(spotFromQuery("10,6", "Z")).toEqual(fallback);
     expect(spotFromQuery(null, null)).toEqual(fallback);
+  });
+});
+
+describe("labHref", () => {
+  it("writes a link that spotFromQuery reads back to the same spot", () => {
+    for (const spot of [{ cards: ["A", "7"], up: "9" }, { cards: ["10", "6"], up: "A" }, { cards: ["2", "3", "4"], up: "10" }] as const) {
+      const url = new URL(labHref(spot.cards, spot.up), "https://x.test");
+      expect(url.pathname).toBe("/lab");
+      expect(spotFromQuery(url.searchParams.get("cards"), url.searchParams.get("up"))).toEqual({ cards: [...spot.cards], up: spot.up });
+    }
   });
 });

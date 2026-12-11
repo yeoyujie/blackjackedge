@@ -8,6 +8,7 @@ import type { Situation } from "@/strategy/advisor";
 import { deviationFor, insuranceNote } from "@/strategy/deviations";
 import { DRILL_SETS, parseLabel, spotLabel } from "@/session/drills";
 import { computeStats } from "@/session/stats";
+import { betweenHands } from "@/engine/game";
 import { adviceFor, currentSituation, type Feedback } from "@/session/table-store";
 import { COACH_MODES } from "@/session/types";
 import { EVTable } from "./ev-table";
@@ -42,7 +43,7 @@ export function CoachPanel() {
   const stats = useMemo(() => computeStats(state.session, { includeDrills: false }), [state.session]);
 
   const showHint = !!help && !warning && (mode === "guided" || state.hintVisible);
-  const between = game.phase === "betting" || game.phase === "settled";
+  const between = betweenHands(game);
   // One region that stays mounted, so screen readers hear each change (a region that mounts with its text stays silent).
   const said = warning
     ? `Hold on: ${warning.advice.label}. You chose ${ACTION_NAMES[warning.action]}. The book play is ${ACTION_NAMES[warning.advice.action]}.`

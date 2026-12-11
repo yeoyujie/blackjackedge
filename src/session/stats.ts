@@ -81,24 +81,22 @@ export function computeStats(data: SessionData, opts: { includeDrills?: boolean 
     })
     .sort((a, b) => b.evLoss - a.evLoss || b.misses - a.misses);
 
-  let streak = 0;
   let bestStreak = 0;
   let run = 0;
   for (const d of ds) {
     run = d.correct ? run + 1 : 0;
     bestStreak = Math.max(bestStreak, run);
   }
-  streak = run;
+  const streak = run;
 
   // Tilt: does decision quality drop right after a losing hand?
-  const roundNet = new Map(rounds.map((r) => [r.roundId, r.net]));
   const sortedRounds = [...rounds].sort((a, b) => a.roundId - b.roundId);
   const prevNet = new Map<number, number>();
   for (let i = 1; i < sortedRounds.length; i++) prevNet.set(sortedRounds[i].roundId, sortedRounds[i - 1].net);
   let lossC = 0, lossN = 0, winC = 0, winN = 0;
   for (const d of ds) {
     const p = prevNet.get(d.roundId);
-    if (p === undefined || !roundNet.has(d.roundId)) continue;
+    if (p === undefined) continue;
     if (p < 0) { lossN++; if (d.correct) lossC++; } else { winN++; if (d.correct) winC++; }
   }
   let lossStreak = 0;
@@ -127,7 +125,7 @@ export function computeStats(data: SessionData, opts: { includeDrills?: boolean 
   };
 }
 
-/** Accuracy for a specific chart cell (label like "Soft 18 vs 9"), or null if never seen. */
+/** Seen and correct counts per chart cell, keyed by label like "Soft 18 vs 9". Unseen cells are absent. */
 export function cellAccuracy(data: SessionData): Map<string, { seen: number; correct: number }> {
   const m = new Map<string, { seen: number; correct: number }>();
   for (const d of data.decisions) {

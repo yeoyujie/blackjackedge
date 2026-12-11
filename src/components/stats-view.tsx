@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { DRILL_SETS, parseLabel, spotLabel, type Spot } from "@/session/drills";
 import { computeStats } from "@/session/stats";
+import { labHref } from "./scenario-lab";
 import { useTable } from "./table-provider";
 import { ACTION_NAMES, cx, money, signedMoney, Toggle } from "./ui";
 
@@ -115,7 +116,7 @@ export function StatsView() {
                   return (
                     <tr key={l.label} className="border-t border-fg/5">
                       <td className="py-2 font-semibold">
-                        <Link href={`/lab?cards=${l.sample.cards.join(",")}&up=${l.sample.up}`} className="underline-offset-2 hover:underline">{l.label}</Link>
+                        <Link href={labHref(l.sample.cards, l.sample.up)} className="underline-offset-2 hover:underline">{l.label}</Link>
                       </td>
                       <td className="text-bad">{ACTION_NAMES[l.usual]}</td>
                       <td className="text-good">{ACTION_NAMES[l.correctPlay]}</td>
@@ -194,7 +195,7 @@ export function StatsView() {
             {mistakes.map((m) => (
               <li key={m.id} className="py-2.5 text-sm">
                 <div className="flex flex-wrap items-baseline gap-x-3">
-                  <Link href={`/lab?cards=${m.cards.join(",")}&up=${m.up}`} className="font-semibold hover:underline">{m.label}</Link>
+                  <Link href={labHref(m.cards, m.up)} className="font-semibold hover:underline">{m.label}</Link>
                   <span className="text-muted">
                     {m.cards.join(" ")} vs {m.up}. You <span className="text-bad">{ACTION_NAMES[m.chosen]?.toLowerCase()}</span>, book <span className="text-good">{ACTION_NAMES[m.recommended]?.toLowerCase()}</span>
                   </span>

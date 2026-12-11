@@ -3,8 +3,8 @@
  * Still a pure reducer — side effects (persistence, sync) live in the React provider.
  */
 import type { Rank } from "@/engine/cards";
-import { createGame, gameReducer, legalActions, roundNet, type GameState, type PlayerAction, type Rig } from "@/engine/game";
-import { DEFAULT_RULES, rulesLabel, type Rules } from "@/engine/rules";
+import { betweenHands, createGame, gameReducer, legalActions, roundNet, type GameState, type PlayerAction, type Rig } from "@/engine/game";
+import { DEFAULT_RULES, type Rules } from "@/engine/rules";
 import { trueCount } from "@/engine/shoe";
 import { bestPlay, type Advice, type Situation } from "@/strategy/advisor";
 import { evForActions, evLoss, type ActionEVs } from "@/strategy/ev";
@@ -152,7 +152,7 @@ function startRound(s: TableState, rig?: Rig): TableState {
   }
   let base = s.game;
   if (base.rules !== s.settings.rules)
-    base = gameReducer(base, { type: "setRules", rules: s.settings.rules, seed: Math.floor(Math.random() * 2 ** 31) });
+    base = gameReducer(base, { type: "setRules", rules: s.settings.rules, seed: randomSeed() });
   const bet = Math.min(s.bet, base.bankroll);
   const game = gameReducer(base, { type: "deal", bet, rig: r });
   if (game === base) return s;
@@ -216,6 +216,7 @@ function act(s: TableState, action: PlayerAction, force = false): TableState {
   const advice = bestPlay(situ);
   const evs = evForActions(situ);
   const correct = action === advice.action;
+  const loss = evLoss(evs, action, advice.action);
   const key = decisionKey(s);
   const alreadyGraded = s.graded.includes(key);
 
@@ -229,7 +230,7 @@ function act(s: TableState, action: PlayerAction, force = false): TableState {
       chosen: action,
       recommended: advice.action,
       correct,
-      evLoss: evLoss(evs, action, advice.action),
+      evLoss: loss,
       why: advice.why,
     }));
     graded = [...graded, key];
@@ -247,9 +248,14 @@ function act(s: TableState, action: PlayerAction, force = false): TableState {
     chosen: action,
     recommended: advice.action,
     advice: { label: advice.label, why: advice.why, fallback: advice.fallback },
-    evLoss: evLoss(evs, action, advice.action),
+    evLoss: loss,
   };
   return afterGame(s, { ...s, game, session, roundDecisions, graded, warning: null, feedback, hintVisible: false });
+}
+
+/** A fresh 31-bit shoe seed. */
+export function randomSeed(): number {
+  return Math.floor(Math.random() * 2 ** 31);
 }
 
 export function tableReducer(s: TableState, a: TableAction): TableState {
@@ -307,8 +313,8 @@ export function tableReducer(s: TableState, a: TableAction): TableState {
     case "settings": {
       const settings = { ...s.settings, ...a.patch };
       let game = s.game;
-      if (a.patch.rules && (game.phase === "betting" || game.phase === "settled")) {
-        game = gameReducer(game, { type: "setRules", rules: settings.rules, seed: Math.floor(Math.random() * 2 ** 31) });
+      if (a.patch.rules && betweenHands(game)) {
+        game = gameReducer(game, { type: "setRules", rules: settings.rules, seed: randomSeed() });
       }
       // Mid-hand rule changes are applied when the next round is dealt (see startRound).
       return { ...s, settings, game };
@@ -318,16 +324,14 @@ export function tableReducer(s: TableState, a: TableAction): TableState {
     case "stopDrill":
       return { ...s, drill: null };
     case "resetBankroll":
-      if (s.game.phase === "player" || s.game.phase === "insurance") return s;
+      if (!betweenHands(s.game)) return s;
       return { ...s, game: gameReducer(s.game, { type: "setBankroll", bankroll: s.settings.startingBankroll }) };
     case "resetSession": {
       const now = Date.now();
       return { ...s, session: { ...EMPTY_SESSION, updatedAt: now, clearedAt: a.synced ? now : undefined }, roundDecisions: [] };
     }
     case "shuffle":
-      if (s.game.phase === "player" || s.game.phase === "insurance") return s;
-      return { ...s, game: gameReducer(s.game, { type: "shuffle", seed: Math.floor(Math.random() * 2 ** 31) }) };
+      if (!betweenHands(s.game)) return s;
+      return { ...s, game: gameReducer(s.game, { type: "shuffle", seed: randomSeed() }) };
   }
 }
-
-export { rulesLabel };

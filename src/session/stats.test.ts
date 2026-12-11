@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeSessions, parseSession } from "./stats";
+import { computeStats, mergeSessions, parseSession } from "./stats";
 import { initTable, tableReducer } from "./table-store";
 import type { DecisionRecord, RoundRecord, SessionData } from "./types";
 
@@ -91,5 +91,26 @@ describe("mergeSessions after Clear stats", () => {
     const table = tableReducer({ ...initTable(1), session: history }, { type: "resetSession", synced: false });
     expect(table.session).toMatchObject({ decisions: [], rounds: [] });
     expect(mergeSessions(table.session, history)).toMatchObject({ decisions: history.decisions, rounds: history.rounds });
+  });
+});
+
+describe("computeStats", () => {
+  it("tracks streaks and accuracy right after a losing or winning round", () => {
+    const data: SessionData = {
+      updatedAt: 1,
+      rounds: [round({ roundId: 1, net: -10 }), round({ roundId: 2, net: 10 }), round({ roundId: 3, net: -10 }), round({ roundId: 4, net: -5 })],
+      decisions: [
+        decision({ id: "a", roundId: 1, correct: true }),
+        decision({ id: "b", roundId: 2, correct: false }),
+        decision({ id: "c", roundId: 3, correct: true }),
+        decision({ id: "d", roundId: 4, correct: true }),
+        decision({ id: "e", roundId: 4, correct: true }),
+      ],
+    };
+    const s = computeStats(data);
+    expect(s.streak).toBe(3);
+    expect(s.bestStreak).toBe(3);
+    // Round 1 has no previous round. Rounds 2 and 4 follow losses; round 3 follows a win.
+    expect(s.tilt).toEqual({ afterLoss: 2 / 3, afterWin: 1, afterLossN: 3, afterWinN: 1, lossStreak: 2 });
   });
 });

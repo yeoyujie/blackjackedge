@@ -7,7 +7,7 @@ import { rulesLabel } from "@/engine/rules";
 import { chartCode, handLabel } from "@/strategy/advisor";
 import { cellAccuracy } from "@/session/stats";
 import { UPCARDS } from "@/session/drills";
-import { exampleCards } from "./scenario-lab";
+import { exampleCards, labHref } from "./scenario-lab";
 import { useTable } from "./table-provider";
 import { cx, Toggle } from "./ui";
 
@@ -126,7 +126,7 @@ export function StrategyChart() {
                         return (
                           <td key={u} className="p-0">
                             <Link
-                              href={`/lab?cards=${r.cards.join(",")}&up=${u}`}
+                              href={labHref(r.cards, u)}
                               className={cx("relative grid h-7 min-w-7 place-items-center rounded font-bold transition-transform hover:scale-110 hover:z-10", STYLE[c])}
                               title={`${handLabel(r.cards, u)}: ${LEGEND.find(([x]) => x === c)![1]}${a ? `. You: ${a.correct}/${a.seen} correct` : ""}`}
                             >

@@ -1,5 +1,5 @@
 import { cardValue, type Card, type Rank } from "./cards";
-import { handTotal, isNatural, isPair } from "./hand";
+import { handTotal, isNatural, isPair, type HandTotal } from "./hand";
 import type { Rules } from "./rules";
 import { buildShoe, cutCardReached, draw, drawRank, revealCard, type Shoe } from "./shoe";
 
@@ -77,12 +77,16 @@ export function createGame(opts: { rules: Rules; bankroll: number; seed: number 
 
 // ---------- queries ----------
 
+/** No round in progress: bets, rules and the shoe may change. */
+export function betweenHands(s: GameState): boolean {
+  return s.phase === "betting" || s.phase === "settled";
+}
+
 export function activeHand(s: GameState): PlayerHand | undefined {
   return s.phase === "player" ? s.hands[s.active] : undefined;
 }
 
-function canDoubleTotal(rules: Rules, hand: PlayerHand): boolean {
-  const t = handTotal(hand.cards);
+export function canDoubleTotal(rules: Rules, t: HandTotal): boolean {
   if (rules.doubleOn === "any") return true;
   if (t.soft) return false;
   return rules.doubleOn === "9-11" ? t.total >= 9 && t.total <= 11 : t.total >= 10 && t.total <= 11;
@@ -107,7 +111,7 @@ export function legalActions(s: GameState): Set<PlayerAction> {
   if (h.splitAces && !rules.hitSplitAces) return out;
   out.add("hit");
   const twoCards = h.cards.length === 2;
-  if (twoCards && s.bankroll >= h.bet && canDoubleTotal(rules, h) && (!h.fromSplit || rules.doubleAfterSplit))
+  if (twoCards && s.bankroll >= h.bet && canDoubleTotal(rules, handTotal(h.cards)) && (!h.fromSplit || rules.doubleAfterSplit))
     out.add("double");
   if (twoCards && s.hands.length === 1 && rules.surrender !== "none") out.add("surrender");
   return out;
@@ -132,14 +136,14 @@ export function gameReducer(s: GameState, a: GameAction): GameState {
       };
     }
     case "setBankroll":
-      return s.phase === "betting" || s.phase === "settled" ? { ...s, bankroll: a.bankroll } : s;
+      return betweenHands(s) ? { ...s, bankroll: a.bankroll } : s;
     default:
       return playerAction(s, a.type);
   }
 }
 
 function deal(s: GameState, bet: number, rig?: Rig): GameState {
-  if (s.phase !== "betting" && s.phase !== "settled") return s;
+  if (!betweenHands(s)) return s;
   if (bet <= 0 || bet > s.bankroll) return s;
 
   let shoe = s.shoe;

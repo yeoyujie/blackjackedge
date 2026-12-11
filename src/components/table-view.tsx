@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { legalActions, type PlayerAction } from "@/engine/game";
+import { betweenHands, legalActions, roundNet, type PlayerAction } from "@/engine/game";
 import { composition, cutCardReached, decksRemaining, penetrationUsed, trueCount } from "@/engine/shoe";
 import { dealTiming, SPEED_MS } from "@/session/deal-timing";
 import { adviceFor } from "@/session/table-store";
@@ -43,7 +43,7 @@ export function TableView() {
   const ms = SPEED_MS[settings.dealSpeed];
   const legal = legalActions(game);
   const help = useMemo(() => adviceFor(game), [game]);
-  const between = game.phase === "betting" || game.phase === "settled";
+  const between = betweenHands(game);
   const canDeal = between && state.bet > 0 && state.bet <= game.bankroll;
   const guided = settings.coach === "guided" && help && !warning ? help.advice.action : null;
 
@@ -89,7 +89,7 @@ export function TableView() {
     );
 
   const shoeUsed = penetrationUsed(game.shoe);
-  const net = game.phase === "settled" ? game.hands.reduce((s, h) => s + (h.net ?? 0), 0) + (game.insuranceNet ?? 0) : null;
+  const net = game.phase === "settled" ? roundNet(game) : null;
 
   return (
     <div

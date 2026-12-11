@@ -4,7 +4,8 @@ import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useS
 import type { AuthConfig } from "@/lib/auth-config";
 import { SPEED_MS } from "@/session/deal-timing";
 import { mergeSessions } from "@/session/stats";
-import { DEFAULT_SETTINGS, initTable, tableReducer, type Settings, type SoundSettings, type TableAction, type TableState } from "@/session/table-store";
+import { betweenHands } from "@/engine/game";
+import { DEFAULT_SETTINGS, initTable, randomSeed, tableReducer, type Settings, type SoundSettings, type TableAction, type TableState } from "@/session/table-store";
 import { EMPTY_SESSION, type SessionData } from "@/session/types";
 import { soundCues } from "@/sound/cues";
 import { sound } from "@/sound/engine";
@@ -86,7 +87,7 @@ export function TableProvider({ children, auth }: { children: ReactNode; auth: A
     };
     const session = read<SessionData>(KEY.session, EMPTY_SESSION);
     const bankroll = read<number>(KEY.bankroll, settings.startingBankroll);
-    dispatch({ type: "hydrate", settings, session, bankroll: bankroll > 0 ? bankroll : settings.startingBankroll, seed: Math.floor(Math.random() * 2 ** 31) });
+    dispatch({ type: "hydrate", settings, session, bankroll: bankroll > 0 ? bankroll : settings.startingBankroll, seed: randomSeed() });
   }, []);
 
   // Apply the theme to <html>, and follow the OS light/dark setting while it's on "system".
@@ -104,15 +105,16 @@ export function TableProvider({ children, auth }: { children: ReactNode; auth: A
 
   // Persist (debounced) — only between hands for the bankroll so a reload can't dodge a loss mid-hand.
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const between = betweenHands(state.game);
   useEffect(() => {
     if (!ready) return;
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       localStorage.setItem(KEY.settings, JSON.stringify(state.settings));
       localStorage.setItem(KEY.session, JSON.stringify(state.session));
-      if (state.game.phase === "settled" || state.game.phase === "betting") localStorage.setItem(KEY.bankroll, JSON.stringify(state.game.bankroll));
+      if (between) localStorage.setItem(KEY.bankroll, JSON.stringify(state.game.bankroll));
     }, 250);
-  }, [ready, state.settings, state.session, state.game.bankroll, state.game.phase]);
+  }, [ready, state.settings, state.session, state.game.bankroll, between]);
 
   const value = useMemo(() => ({ state, dispatch, ready, auth, syncStatus, setSyncStatus }), [state, ready, auth, syncStatus]);
   return (

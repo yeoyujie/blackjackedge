@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { betweenHands } from "@/engine/game";
 import { RULE_PRESETS, rulesLabel, type Rules } from "@/engine/rules";
 import { COACH_MODES } from "@/session/types";
 import { AppearancePanel } from "./appearance-panel";
@@ -33,7 +34,7 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
   const { state, dispatch, syncStatus } = useTable();
   const { settings, game } = state;
   const r = settings.rules;
-  const midHand = game.phase === "player" || game.phase === "insurance";
+  const midHand = !betweenHands(game);
   const [tab, setTab] = useState<"table" | "appearance">("table");
 
   useEffect(() => {

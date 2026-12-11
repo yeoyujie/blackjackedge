@@ -1,4 +1,4 @@
-import { roundNet, type GameState } from "@/engine/game";
+import { betweenHands, roundNet, type GameState } from "@/engine/game";
 import { dealTiming } from "@/session/deal-timing";
 
 /** Recorded table sounds (cards, chips) and synthesized outcome chimes. */
@@ -38,7 +38,7 @@ export function soundCues(prev: Snapshot, next: Snapshot, ms: number): Cue[] {
     cues.push({ sound: "card", at: p1 }, { sound: "card", at: t.dealer[0] }, { sound: "card", at: p2 });
     cues.push({ sound: g.holeRevealed ? "flip" : "card", at: t.dealer[1] });
   } else {
-    if (prev.game.phase === g.phase && (g.phase === "betting" || g.phase === "settled")) {
+    if (prev.game.phase === g.phase && betweenHands(g)) {
       if (next.bet > prev.bet) cues.push({ sound: "chips", at: 0 });
       return cues;
     }
